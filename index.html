@@ -288,6 +288,88 @@ a:hover .modern-icon-box, button:hover .modern-icon-box {
   background: rgba(255, 255, 255, 0.22);
   color: #ffffff;
 }
+/* พื้นหลังการ์ด KPI สไตล์พาสเทลไล่สีอ่อน */
+[class*="kpi-card"],
+[class*="kpiCard"],
+[class*="kpi_card"],
+.kpi-item,
+.kpi-box {
+  border-radius: 18px !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+[class*="kpi-card"]:hover,
+[class*="kpiCard"]:hover,
+[class*="kpi_card"]:hover,
+.kpi-item:hover,
+.kpi-box:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09) !important;
+}
+/* พื้นหลังการ์ด KPI ที่ 1 - 8 สไตล์พาสเทลไล่สีอ่อน (เหมือนรูปที่ 2) */
+#kpiGrid .kpi-card-btn {
+  border-radius: 18px !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+#kpiGrid .kpi-card-btn:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09) !important;
+}
+
+#kpiGrid .kpi-card-btn:nth-child(1) {
+  background: linear-gradient(135deg, #e8f0fe 0%, #dbeafe 100%) !important;
+  border-color: #3b82f6 !important;
+}
+#kpiGrid .kpi-card-btn:nth-child(2) {
+  background: linear-gradient(135deg, #dcfce7 0%, #d1fae5 100%) !important;
+  border-color: #86efac !important;
+}
+#kpiGrid .kpi-card-btn:nth-child(3) {
+  background: linear-gradient(135deg, #fef9c3 0%, #fef3c7 100%) !important;
+  border-color: #fde047 !important;
+}
+#kpiGrid .kpi-card-btn:nth-child(4) {
+  background: linear-gradient(135deg, #f3e8ff 0%, #ede9fe 100%) !important;
+  border-color: #d8b4fe !important;
+}
+#kpiGrid .kpi-card-btn:nth-child(5) {
+  background: linear-gradient(135deg, #e0f2fe 0%, #cffafe 100%) !important;
+  border-color: #7dd3fc !important;
+}
+#kpiGrid .kpi-card-btn:nth-child(6) {
+  background: linear-gradient(135deg, #fce7f3 0%, #ffe4e6 100%) !important;
+  border-color: #f9a8d4 !important;
+}
+#kpiGrid .kpi-card-btn:nth-child(7) {
+  background: linear-gradient(135deg, #ccfbf1 0%, #e0f2fe 100%) !important;
+  border-color: #5eead4 !important;
+}
+#kpiGrid .kpi-card-btn:nth-child(8) {
+  background: linear-gradient(135deg, #ffedd5 0%, #fef3c7 100%) !important;
+  border-color: #fdba74 !important;
+}
+/* ไฮไลต์ขอบเข้มชัดเมื่อกดเลือกการ์ด KPI */
+#kpiGrid .kpi-card-btn.active,
+#kpiGrid .kpi-card-btn.is-active,
+#kpiGrid .kpi-card-btn.selected,
+#kpiGrid .kpi-card-btn.on,
+#kpiGrid .kpi-card-btn[aria-pressed="true"],
+#kpiGrid .kpi-card-btn[aria-selected="true"],
+#kpiGrid .kpi-card-btn:focus-visible {
+  border: 2.5px solid #0f172a !important; /* ขอบสีดำเข้มชัดเจน */
+  box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.16), 0 12px 24px rgba(15, 23, 42, 0.14) !important;
+  transform: translateY(-2px) !important;
+  opacity: 1 !important;
+}
+
+/* ตอนกำลังกดเมาส์ค้าง */
+#kpiGrid .kpi-card-btn:active {
+  border-color: #020617 !important;
+  transform: scale(0.99) !important;
+}
 </style>
 <style>
 :root{
@@ -918,7 +1000,7 @@ td.name{color:var(--ink); font-weight:500}
         <span class="scope"><span class="dot"></span>กรองปัจจุบัน: เดือน ก.ย. 2569 · ทุกหอผู้ป่วย · ทุกสิทธิ</span>
       </div>
     </header>
-
+	
     <section class="sec" id="overview">
       <div class="sec-head"><h3>ภาพรวมวันนี้</h3><span class="hint">สถานการณ์เตียงและการเคลื่อนย้ายผู้ป่วย ณ 09:30 น.</span></div>
       <div class="kpis">
