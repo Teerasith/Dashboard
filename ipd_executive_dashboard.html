@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPD Executive Dashboard — สรุปข้อมูลผู้ป่วยใน</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background-color: #ffffff; }
+      .shadow-sm { box-shadow: none !important; border: 1px solid #e2e8f0; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Top Navigation / Header -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="bg-teal-500 text-slate-950 text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">AI Analytics</span>
+          <span class="text-slate-400 text-xs">แหล่งข้อมูล: สรุปยอดIPD_DB</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold mt-1 tracking-tight">IPD Executive Dashboard — สรุปข้อมูลผู้ป่วยใน</h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <div class="bg-slate-800 p-1 rounded-lg flex text-sm">
+          <button onclick="setFilter('all')" id="btn-all" class="filter-btn px-3 py-1.5 rounded-md font-medium transition bg-teal-600 text-white">ทั้งหมด (13 เดือน)</button>
+          <button onclick="setFilter('2569')" id="btn-2569" class="filter-btn px-3 py-1.5 rounded-md font-medium transition text-slate-300 hover:text-white">ปีงบ 2569</button>
+          <button onclick="setFilter('2570')" id="btn-2570" class="filter-btn px-3 py-1.5 rounded-md font-medium transition text-slate-300 hover:text-white">ปีงบ 2570 (ต.ค.69)</button>
+        </div>
+        <button onclick="exportCSV()" class="bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          Export CSV
+        </button>
+        <button onclick="window.print()" class="bg-teal-600 hover:bg-teal-500 text-white text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+          พิมพ์รายงาน
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- KPI Cards Grid -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      <!-- KPI 1 -->
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
+        <p class="text-xs font-medium text-slate-500">ยอดผู้ป่วยทั้งหมด</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <h3 id="kpi-total" class="text-2xl font-bold text-slate-900">2,778</h3>
+          <span class="text-xs font-medium text-slate-400">ราย</span>
+        </div>
+        <p id="kpi-total-sub" class="mt-2 text-xs text-teal-600 font-medium">เฉลี่ย 213.69 ราย/เดือน</p>
+      </div>
+
+      <!-- KPI 2 -->
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
+        <p class="text-xs font-medium text-slate-500">ผู้ป่วยใหม่ : ผู้ป่วยเก่า</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <h3 id="kpi-new-old" class="text-lg font-bold text-slate-900">2,526 : 252</h3>
+          <span class="text-xs font-medium text-slate-400">ราย</span>
+        </div>
+        <div class="w-full bg-slate-100 h-1.5 rounded-full mt-2.5 overflow-hidden flex">
+          <div id="bar-new" class="bg-teal-500 h-full" style="width: 90.9%"></div>
+          <div id="bar-old" class="bg-amber-400 h-full" style="width: 9.1%"></div>
+        </div>
+        <p id="kpi-new-pct" class="mt-1 text-xs text-slate-500">ผู้ป่วยใหม่ 90.93% | เก่า 9.07%</p>
+      </div>
+
+      <!-- KPI 3 -->
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
+        <p class="text-xs font-medium text-slate-500">จำนวนวันนอนรวม</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <h3 id="kpi-beddays" class="text-2xl font-bold text-slate-900">9,024</h3>
+          <span class="text-xs font-medium text-slate-400">วัน</span>
+        </div>
+        <p id="kpi-beddays-sub" class="mt-2 text-xs text-indigo-600 font-medium">เฉลี่ย 694.15 วัน/เดือน</p>
+      </div>
+
+      <!-- KPI 4 -->
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
+        <p class="text-xs font-medium text-slate-500">วันนอนเฉลี่ย (ALOS)</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <h3 id="kpi-alos" class="text-2xl font-bold text-slate-900">3.31</h3>
+          <span class="text-xs font-medium text-slate-400">วัน/ราย</span>
+        </div>
+        <p id="kpi-alos-sub" class="mt-2 text-xs text-slate-500">คำนวณจาก วันนอน / จำหน่าย</p>
+      </div>
+
+      <!-- KPI 5 -->
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
+        <p class="text-xs font-medium text-slate-500">อัตราครองเตียงเฉลี่ย</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <h3 id="kpi-occ" class="text-2xl font-bold text-slate-900">73.80%</h3>
+          <span id="kpi-occ-badge" class="text-xs font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">สูงใน Q4</span>
+        </div>
+        <p id="kpi-occ-sub" class="mt-2 text-xs text-slate-500">ต่ำสุด 49.46% – สูงสุด 89.68%</p>
+      </div>
+
+      <!-- KPI 6 -->
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
+        <p class="text-xs font-medium text-slate-500">เสียชีวิต / อัตราการตาย</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <h3 id="kpi-death" class="text-2xl font-bold text-rose-600">44 <span class="text-base font-semibold text-slate-700">(1.58%)</span></h3>
+        </div>
+        <p id="kpi-death-sub" class="mt-2 text-xs text-emerald-600 font-medium">ต.ค.69 ลดเหลือ 0.80% (2 ราย)</p>
+      </div>
+    </section>
+
+    <!-- Main Charts Row -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Chart 1: Patient Volume & Bed Occupancy -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 lg:col-span-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">แนวโน้มยอดผู้ป่วยใน (ใหม่/เก่า) และอัตราครองเตียง (%)</h2>
+            <p class="text-xs text-slate-500">เปรียบเทียบปริมาณผู้ป่วยรายเดือนกับความหนาแน่นของการใช้เตียง</p>
+          </div>
+          <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-medium self-start">เกณฑ์เฝ้าระวังครองเตียง: 85%</span>
+        </div>
+        <div class="relative h-72">
+          <canvas id="patientOccupancyChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: Patient Classification -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">สัดส่วนประเภทผู้ป่วย (1–4)</h2>
+            <p class="text-xs text-slate-500">จำแนกตามระดับความรุนแรง/การพยาบาล</p>
+          </div>
+          <button onclick="toggleTypeChart()" class="text-xs bg-teal-50 text-teal-700 hover:bg-teal-100 px-2.5 py-1 rounded-md font-medium transition no-print">สลับกราฟ</button>
+        </div>
+        <div class="relative h-60 flex items-center justify-center">
+          <canvas id="patientTypeChart"></canvas>
+        </div>
+        <div id="type-summary-pills" class="mt-3 grid grid-cols-4 gap-1.5 text-center text-xs">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Secondary Chart + AI Insights -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Chart 3: Bed Days & Mortality Rate -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-slate-800">จำนวนวันนอนรวม และอัตราการเสียชีวิต (%)</h2>
+          <p class="text-xs text-slate-500">ติดตามภาระวันนอนเทียบกับตัวชี้วัดความปลอดภัย</p>
+        </div>
+        <div class="relative h-64">
+          <canvas id="bedDaysDeathChart"></canvas>
+        </div>
+      </div>
+
+      <!-- AI Executive Insights & Data Quality -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 lg:col-span-2 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-7 h-7 rounded-lg bg-teal-600 text-white flex items-center justify-center font-bold text-sm">AI</div>
+            <h2 class="text-base font-bold text-slate-800">บทวิเคราะห์เชิงบริหารและข้อสังเกตคุณภาพข้อมูล (AI Insights)</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-100">
+              <h3 class="font-bold text-teal-800 mb-1">1. การเติบโตของปริมาณผู้ป่วย (YoY +26.52%)</h3>
+              <p class="text-slate-600 text-xs leading-relaxed">
+                ยอดผู้ป่วยในไต่ระดับจากจุดต่ำสุดใน <strong>ธ.ค. 68 (158 ราย)</strong> ขึ้นสู่จุดสูงสุดใน <strong>ก.ย. 69 (259 ราย)</strong> และเปิดปีงบ 2570 (<strong>ต.ค. 69</strong>) ที่ <strong>229 ราย</strong> เพิ่มขึ้นจาก ต.ค. 68 (181 ราย) ถึง <strong>+26.52%</strong>
+              </p>
+            </div>
+
+            <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-100">
+              <h3 class="font-bold text-indigo-800 mb-1">2. ภาวะตึงตัวของอัตราครองเตียง (&ge;85%)</h3>
+              <p class="text-slate-600 text-xs leading-relaxed">
+                ช่วง <strong>มิ.ย.–ส.ค. 69</strong> และ <strong>ต.ค. 69</strong> มีอัตราครองเตียงเกิน 85% (สูงสุด <strong>89.68%</strong> ใน ก.ค. 69 และ <strong>87.85%</strong> ใน ต.ค. 69) ควรวางแผนบริหารเตียงและอัตรากำลังพยาบาลรองรับช่วง High Season
+              </p>
+            </div>
+
+            <div class="bg-amber-50/70 p-3.5 rounded-lg border border-amber-200/70">
+              <h3 class="font-bold text-amber-900 mb-1">3. ตรวจสอบสูตรในชีตปีงบ 69 (Data Quality)</h3>
+              <p class="text-amber-800 text-xs leading-relaxed">
+                คอลัมน์ "รวม" ในชีตต้นฉบับของ <strong>อัตราครองเตียง (871.58)</strong> และ <strong>อัตราตาย (19.09)</strong> ใช้สูตรผลรวม (SUM) แทนค่าเฉลี่ยจริง ซึ่งค่าที่ถูกต้องคือ <strong>72.63%</strong> และ <strong>1.65%</strong>
+              </p>
+            </div>
+
+            <div class="bg-rose-50/70 p-3.5 rounded-lg border border-rose-200/70">
+              <h3 class="font-bold text-rose-900 mb-1">4. หน่วยนับประเภทผู้ป่วยเดือน ต.ค. 69</h3>
+              <p class="text-rose-800 text-xs leading-relaxed">
+                ยอดรวมประเภทผู้ป่วยใน ต.ค. 69 อยู่ที่ <strong>2,305</strong> (ประเภท 2 = 1,993, ประเภท 3 = 299) ซึ่งสูงกว่าจำนวนวันนอน (817 วัน) ควรตรวจสอบเกณฑ์การบันทึกหรือสูตรดึงข้อมูลของเดือน ต.ค. 69
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 gap-2">
+          <span>เปรียบเทียบ ต.ค. 69 vs ต.ค. 68: วันนอน +30.30% (817 vs 627 วัน) | อัตราครองเตียง +20.43% pts</span>
+          <span class="font-medium text-teal-700">อัปเดตข้อมูลล่าสุด: ตุลาคม 2569</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Data Table -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200/80 overflow-hidden">
+      <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">ตารางข้อมูลผู้ป่วยในรายเดือน (IPD Monthly Summary)</h2>
+          <p class="text-xs text-slate-500">ไฮไลต์สีส้มอ่อนในช่องอัตราครองเตียงที่สูงตั้งแต่ 85.00% ขึ้นไป</p>
+        </div>
+        <span id="table-count-badge" class="text-xs font-medium bg-slate-100 text-slate-700 px-3 py-1 rounded-full self-start">แสดง 13 เดือน</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-right border-collapse">
+          <thead class="bg-slate-800 text-white text-xs uppercase">
+            <tr>
+              <th class="py-3 px-3 text-left font-semibold">เดือน</th>
+              <th class="py-3 px-2.5 text-center font-semibold">ปีงบ</th>
+              <th class="py-3 px-2.5 font-semibold">ผู้ป่วยรวม</th>
+              <th class="py-3 px-2.5 font-semibold">ผู้ป่วยใหม่</th>
+              <th class="py-3 px-2.5 font-semibold">ผู้ป่วยเก่า</th>
+              <th class="py-3 px-2 font-semibold text-slate-300">ป.1</th>
+              <th class="py-3 px-2 font-semibold text-slate-300">ป.2</th>
+              <th class="py-3 px-2 font-semibold text-slate-300">ป.3</th>
+              <th class="py-3 px-2 font-semibold text-slate-300">ป.4</th>
+              <th class="py-3 px-2.5 font-semibold">วันนอน</th>
+              <th class="py-3 px-2.5 font-semibold">ครองเตียง (%)</th>
+              <th class="py-3 px-2.5 font-semibold">จำหน่าย</th>
+              <th class="py-3 px-2.5 font-semibold">เสียชีวิต</th>
+              <th class="py-3 px-3 font-semibold">อัตราตาย (%)</th>
+            </tr>
+          </thead>
+          <tbody id="data-table-body" class="divide-y divide-slate-100 text-slate-700">
+            <!-- Populated by JS -->
+          </tbody>
+          <tfoot id="data-table-foot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300">
+            <!-- Populated by JS -->
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const rawData = [
+      { fy: '2569', month: 'ต.ค. 68', total: 181, oldP: 25, newP: 156, t1: 0, t2: 548, t3: 65, t4: 0, bedDays: 627, occ: 67.42, discharged: 182, deaths: 2, deathRate: 1.11 },
+      { fy: '2569', month: 'พ.ย. 68', total: 183, oldP: 15, newP: 168, t1: 0, t2: 517, t3: 83, t4: 1, bedDays: 579, occ: 64.33, discharged: 183, deaths: 2, deathRate: 1.09 },
+      { fy: '2569', month: 'ธ.ค. 68', total: 158, oldP: 7, newP: 151, t1: 0, t2: 407, t3: 77, t4: 0, bedDays: 460, occ: 49.46, discharged: 158, deaths: 3, deathRate: 1.90 },
+      { fy: '2569', month: 'ม.ค. 69', total: 195, oldP: 9, newP: 186, t1: 0, t2: 555, t3: 89, t4: 0, bedDays: 573, occ: 61.61, discharged: 195, deaths: 0, deathRate: 0.00 },
+      { fy: '2569', month: 'ก.พ. 69', total: 212, oldP: 18, newP: 194, t1: 0, t2: 618, t3: 77, t4: 0, bedDays: 643, occ: 76.55, discharged: 212, deaths: 4, deathRate: 1.89 },
+      { fy: '2569', month: 'มี.ค. 69', total: 220, oldP: 31, newP: 189, t1: 0, t2: 617, t3: 72, t4: 0, bedDays: 696, occ: 74.84, discharged: 198, deaths: 3, deathRate: 1.36 },
+      { fy: '2569', month: 'เม.ย. 69', total: 226, oldP: 16, newP: 210, t1: 0, t2: 722, t3: 93, t4: 0, bedDays: 765, occ: 85.00, discharged: 224, deaths: 6, deathRate: 2.65 },
+      { fy: '2569', month: 'พ.ค. 69', total: 203, oldP: 16, newP: 187, t1: 0, t2: 648, t3: 73, t4: 0, bedDays: 670, occ: 72.04, discharged: 208, deaths: 4, deathRate: 1.97 },
+      { fy: '2569', month: 'มิ.ย. 69', total: 215, oldP: 17, newP: 198, t1: 0, t2: 785, t3: 68, t4: 0, bedDays: 788, occ: 87.56, discharged: 210, deaths: 1, deathRate: 0.46 },
+      { fy: '2569', month: 'ก.ค. 69', total: 245, oldP: 24, newP: 221, t1: 0, t2: 771, t3: 82, t4: 0, bedDays: 834, occ: 89.68, discharged: 245, deaths: 6, deathRate: 2.38 },
+      { fy: '2569', month: 'ส.ค. 69', total: 252, oldP: 28, newP: 224, t1: 0, t2: 807, t3: 73, t4: 0, bedDays: 796, occ: 85.59, discharged: 250, deaths: 4, deathRate: 1.58 },
+      { fy: '2569', month: 'ก.ย. 69', total: 259, oldP: 25, newP: 234, t1: 0, t2: 582, t3: 202, t4: 0, bedDays: 776, occ: 57.50, discharged: 233, deaths: 7, deathRate: 2.70 },
+      { fy: '2570', month: 'ต.ค. 69', total: 229, oldP: 21, newP: 208, t1: 4, t2: 1993, t3: 299, t4: 9, bedDays: 817, occ: 87.85, discharged: 229, deaths: 2, deathRate: 0.80 }
+    ];
+
+    let currentFilter = 'all';
+    let typeChartMode = 'doughnut';
+    let chart1, chart2, chart3;
+
+    const fmt = (n) => n.toLocaleString('th-TH');
+    const fmtDec = (n) => n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function getFilteredData() {
+      if (currentFilter === 'all') return rawData;
+      return rawData.filter(d => d.fy === currentFilter);
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('bg-teal-600', 'text-white');
+        btn.classList.add('text-slate-300');
+      });
+      const activeBtn = document.getElementById('btn-' + filter);
+      activeBtn.classList.add('bg-teal-600', 'text-white');
+      activeBtn.classList.remove('text-slate-300');
+      updateDashboard();
+    }
+
+    function toggleTypeChart() {
+      typeChartMode = typeChartMode === 'doughnut' ? 'bar' : 'doughnut';
+      updateDashboard();
+    }
+
+    function updateDashboard() {
+      const data = getFilteredData();
+      const count = data.length;
+
+      const sumTotal = data.reduce((a, b) => a + b.total, 0);
+      const sumNew = data.reduce((a, b) => a + b.newP, 0);
+      const sumOld = data.reduce((a, b) => a + b.oldP, 0);
+      const sumBedDays = data.reduce((a, b) => a + b.bedDays, 0);
+      const sumDischarged = data.reduce((a, b) => a + b.discharged, 0);
+      const sumDeaths = data.reduce((a, b) => a + b.deaths, 0);
+      const avgOcc = data.reduce((a, b) => a + b.occ, 0) / count;
+      const minOcc = Math.min(...data.map(d => d.occ));
+      const maxOcc = Math.max(...data.map(d => d.occ));
+      const alos = sumBedDays / sumDischarged;
+      const overallDeathRate = (sumDeaths / sumTotal) * 100;
+
+      const sumT1 = data.reduce((a, b) => a + b.t1, 0);
+      const sumT2 = data.reduce((a, b) => a + b.t2, 0);
+      const sumT3 = data.reduce((a, b) => a + b.t3, 0);
+      const sumT4 = data.reduce((a, b) => a + b.t4, 0);
+
+      // Update KPIs
+      document.getElementById('kpi-total').textContent = fmt(sumTotal);
+      document.getElementById('kpi-total-sub').textContent = count > 1
+        ? `เฉลี่ย ${fmtDec(sumTotal / count)} ราย/เดือน`
+        : `เพิ่มขึ้น +26.52% เทียบ ต.ค. 68 (181 ราย)`;
+
+      const newPct = (sumNew / sumTotal) * 100;
+      const oldPct = (sumOld / sumTotal) * 100;
+      document.getElementById('kpi-new-old').textContent = `${fmt(sumNew)} : ${fmt(sumOld)}`;
+      document.getElementById('bar-new').style.width = `${newPct}%`;
+      document.getElementById('bar-old').style.width = `${oldPct}%`;
+      document.getElementById('kpi-new-pct').textContent = `ใหม่ ${fmtDec(newPct)}% | เก่า ${fmtDec(oldPct)}%`;
+
+      document.getElementById('kpi-beddays').textContent = fmt(sumBedDays);
+      document.getElementById('kpi-beddays-sub').textContent = count > 1
+        ? `เฉลี่ย ${fmtDec(sumBedDays / count)} วัน/เดือน`
+        : `เพิ่มขึ้น +30.30% เทียบ ต.ค. 68 (627 วัน)`;
+
+      document.getElementById('kpi-alos').textContent = fmtDec(alos);
+
+      document.getElementById('kpi-occ').textContent = `${fmtDec(avgOcc)}%`;
+      document.getElementById('kpi-occ-sub').textContent = count > 1
+        ? `ต่ำสุด ${fmtDec(minOcc)}% – สูงสุด ${fmtDec(maxOcc)}%`
+        : `เพิ่มขึ้น +20.43% pts เทียบ ต.ค. 68`;
+
+      const occBadge = document.getElementById('kpi-occ-badge');
+      if (avgOcc >= 85) {
+        occBadge.textContent = 'หนาแน่นสูง';
+        occBadge.className = 'text-xs font-semibold px-1.5 py-0.5 rounded bg-rose-50 text-rose-700';
+      } else {
+        occBadge.textContent = 'ระดับเหมาะสม';
+        occBadge.className = 'text-xs font-semibold px-1.5 py-0.5 rounded bg-teal-50 text-teal-700';
+      }
+
+      const displayDeathRate = count === 1 ? data[0].deathRate : overallDeathRate;
+      document.getElementById('kpi-death').innerHTML = `${fmt(sumDeaths)} <span class="text-base font-semibold text-slate-700">(${fmtDec(displayDeathRate)}%)</span>`;
+
+      // Update Type Summary Pills
+      document.getElementById('type-summary-pills').innerHTML = `
+        <div class="bg-sky-50 text-sky-800 p-1.5 rounded"><div class="font-bold">ป.1</div><div>${fmt(sumT1)}</div></div>
+        <div class="bg-teal-50 text-teal-800 p-1.5 rounded"><div class="font-bold">ป.2</div><div>${fmt(sumT2)}</div></div>
+        <div class="bg-amber-50 text-amber-800 p-1.5 rounded"><div class="font-bold">ป.3</div><div>${fmt(sumT3)}</div></div>
+        <div class="bg-rose-50 text-rose-800 p-1.5 rounded"><div class="font-bold">ป.4</div><div>${fmt(sumT4)}</div></div>
+      `;
+
+      renderCharts(data, [sumT1, sumT2, sumT3, sumT4]);
+      renderTable(data, { sumTotal, sumNew, sumOld, sumT1, sumT2, sumT3, sumT4, sumBedDays, avgOcc, sumDischarged, sumDeaths, displayDeathRate });
+    }
+
+    function renderCharts(data, typeSums) {
+      const labels = data.map(d => d.month);
+
+      // Chart 1: Stacked Bar (New/Old) + Line (Occupancy Rate)
+      if (chart1) chart1.destroy();
+      chart1 = new Chart(document.getElementById('patientOccupancyChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'ผู้ป่วยใหม่ (ราย)',
+              data: data.map(d => d.newP),
+              backgroundColor: '#0d9488',
+              stack: 'patients',
+              borderRadius: 3,
+              yAxisID: 'y'
+            },
+            {
+              label: 'ผู้ป่วยเก่า (ราย)',
+              data: data.map(d => d.oldP),
+              backgroundColor: '#fbbf24',
+              stack: 'patients',
+              borderRadius: 3,
+              yAxisID: 'y'
+            },
+            {
+              label: 'อัตราครองเตียง (%)',
+              data: data.map(d => d.occ),
+              type: 'line',
+              borderColor: '#e11d48',
+              backgroundColor: '#e11d48',
+              borderWidth: 2.5,
+              pointRadius: 4,
+              tension: 0.3,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { position: 'top', labels: { font: { family: 'Sarabun' } } } },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'จำนวนผู้ป่วย (ราย)', font: { family: 'Sarabun' } } },
+            y1: {
+              beginAtZero: true,
+              max: 100,
+              position: 'right',
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: 'อัตราครองเตียง (%)', font: { family: 'Sarabun' } }
+            }
+          }
+        }
+      });
+
+      // Chart 2: Patient Types
+      if (chart2) chart2.destroy();
+      chart2 = new Chart(document.getElementById('patientTypeChart'), {
+        type: typeChartMode,
+        data: {
+          labels: ['ประเภท 1', 'ประเภท 2', 'ประเภท 3', 'ประเภท 4'],
+          datasets: [{
+            label: 'จำนวน (หน่วย/วัน)',
+            data: typeSums,
+            backgroundColor: ['#0284c7', '#0d9488', '#f59e0b', '#e11d48'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: typeChartMode === 'doughnut',
+              position: 'bottom',
+              labels: { font: { family: 'Sarabun', size: 11 } }
+            }
+          }
+        }
+      });
+
+      // Chart 3: Bed Days & Death Rate
+      if (chart3) chart3.destroy();
+      chart3 = new Chart(document.getElementById('bedDaysDeathChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'จำนวนวันนอน (วัน)',
+              data: data.map(d => d.bedDays),
+              borderColor: '#4f46e5',
+              backgroundColor: 'rgba(79, 70, 229, 0.1)',
+              fill: true,
+              tension: 0.3,
+              yAxisID: 'y'
+            },
+            {
+              label: 'อัตราผู้ป่วยในตาย (%)',
+              data: data.map(d => d.deathRate),
+              borderColor: '#f43f5e',
+              backgroundColor: '#f43f5e',
+              borderDash: [4, 4],
+              tension: 0.2,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { position: 'top', labels: { font: { family: 'Sarabun', size: 11 } } } },
+          scales: {
+            y: { beginAtZero: true },
+            y1: { beginAtZero: true, max: 4, position: 'right', grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+    }
+
+    function renderTable(data, totals) {
+      document.getElementById('table-count-badge').textContent = `แสดง ${data.length} เดือน`;
+      const tbody = document.getElementById('data-table-body');
+      tbody.innerHTML = data.map(d => {
+        const highOcc = d.occ >= 85 ? 'bg-amber-100/80 text-amber-900 font-bold' : '';
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-3 text-left font-medium text-slate-900">${d.month}</td>
+            <td class="py-2.5 px-2.5 text-center text-xs text-slate-500">${d.fy}</td>
+            <td class="py-2.5 px-2.5 font-semibold text-slate-900">${fmt(d.total)}</td>
+            <td class="py-2.5 px-2.5">${fmt(d.newP)}</td>
+            <td class="py-2.5 px-2.5">${fmt(d.oldP)}</td>
+            <td class="py-2.5 px-2 text-slate-500">${fmt(d.t1)}</td>
+            <td class="py-2.5 px-2 text-slate-500">${fmt(d.t2)}</td>
+            <td class="py-2.5 px-2 text-slate-500">${fmt(d.t3)}</td>
+            <td class="py-2.5 px-2 text-slate-500">${fmt(d.t4)}</td>
+            <td class="py-2.5 px-2.5 font-medium">${fmt(d.bedDays)}</td>
+            <td class="py-2.5 px-2.5 ${highOcc}">${fmtDec(d.occ)}%</td>
+            <td class="py-2.5 px-2.5">${fmt(d.discharged)}</td>
+            <td class="py-2.5 px-2.5 text-rose-600 font-medium">${fmt(d.deaths)}</td>
+            <td class="py-2.5 px-3">${fmtDec(d.deathRate)}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('data-table-foot').innerHTML = `
+        <tr>
+          <td class="py-3 px-3 text-left">รวม / เฉลี่ย</td>
+          <td class="py-3 px-2.5 text-center text-xs">-</td>
+          <td class="py-3 px-2.5">${fmt(totals.sumTotal)}</td>
+          <td class="py-3 px-2.5">${fmt(totals.sumNew)}</td>
+          <td class="py-3 px-2.5">${fmt(totals.sumOld)}</td>
+          <td class="py-3 px-2">${fmt(totals.sumT1)}</td>
+          <td class="py-3 px-2">${fmt(totals.sumT2)}</td>
+          <td class="py-3 px-2">${fmt(totals.sumT3)}</td>
+          <td class="py-3 px-2">${fmt(totals.sumT4)}</td>
+          <td class="py-3 px-2.5">${fmt(totals.sumBedDays)}</td>
+          <td class="py-3 px-2.5 text-teal-800">${fmtDec(totals.avgOcc)}% (เฉลี่ย)</td>
+          <td class="py-3 px-2.5">${fmt(totals.sumDischarged)}</td>
+          <td class="py-3 px-2.5 text-rose-700">${fmt(totals.sumDeaths)}</td>
+          <td class="py-3 px-3">${fmtDec(totals.displayDeathRate)}%</td>
+        </tr>
+      `;
+    }
+
+    function exportCSV() {
+      const data = getFilteredData();
+      const headers = ['ปีงบประมาณ', 'เดือน', 'ผู้ป่วยทั้งหมด', 'ผู้ป่วยใหม่', 'ผู้ป่วยเก่า', 'ประเภท1', 'ประเภท2', 'ประเภท3', 'ประเภท4', 'จำนวนวันนอน', 'อัตราครองเตียง(%)', 'ผู้ป่วยจำหน่าย', 'ผู้ป่วยในตาย', 'อัตราผู้ป่วยในตาย(%)'];
+      const rows = data.map(d => [d.fy, d.month, d.total, d.newP, d.oldP, d.t1, d.t2, d.t3, d.t4, d.bedDays, d.occ, d.discharged, d.deaths, d.deathRate]);
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `IPD_Summary_${currentFilter}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Initialize
+    updateDashboard();
+  </script>
+</body>
+</html>
