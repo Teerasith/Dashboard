@@ -351,18 +351,20 @@ a:hover .modern-icon-box, button:hover .modern-icon-box {
   background: linear-gradient(135deg, #ffedd5 0%, #fef3c7 100%) !important;
   border-color: #fdba74 !important;
 }
-/* ไฮไลต์ขอบหนาและเข้มขึ้นค้างไว้จนกว่าจะกดเปิด KPI อันใหม่ */
-  #kpiGrid .kpi-card-btn.is-picked,
-  #kpiGrid .kpi-card-btn.active,
-  #kpiGrid .kpi-card-btn.is-active,
-  #kpiGrid .kpi-card-btn.selected,
-  #kpiGrid .kpi-card-btn.on,
-  #kpiGrid .kpi-card-btn[aria-pressed="true"],
-  #kpiGrid .kpi-card-btn[aria-selected="true"],
-  #kpiGrid .kpi-card-btn:focus-visible {
+/* ไฮไลต์ขอบหนาและเข้มขึ้นค้างไว้ (ไม่ดุกดิก) */
+#kpiGrid .kpi-card-btn.is-picked,
+#kpiGrid .kpi-card-btn.active,
+#kpiGrid .kpi-card-btn.is-active,
+#kpiGrid .kpi-card-btn.selected,
+#kpiGrid .kpi-card-btn.on,
+#kpiGrid .kpi-card-btn[aria-pressed="true"],
+#kpiGrid .kpi-card-btn[aria-selected="true"],
+#kpiGrid .kpi-card-btn:focus-visible {
   border: 3px solid #0f172a !important;
-  box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.22), 0 12px 24px rgba(15, 23, 42, 0.16) !important;
-  transform: translateY(-2px) !important;
+  outline: 2px solid #0f172a !important;
+  outline-offset: -2px !important;
+  box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.22) !important;
+  transform: none !important;
   opacity: 1 !important;
 }
 </style>
