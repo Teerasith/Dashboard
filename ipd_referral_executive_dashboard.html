@@ -271,7 +271,7 @@
     // วิธีที่ 1: ใส่ลิงก์ที่ได้จาก "ไฟล์ > แชร์ > เผยแพร่ไปยังเว็บ (.csv)" ของแท็บ All_IPD
     // วิธีที่ 2: หากแชร์ไฟล์แบบ "ทุกคนที่มีลิงก์ดูได้" ให้เว้น PUBLISHED_CSV_URL ว่างไว้ ระบบจะดึงจาก SHEET_ID + SHEET_NAME อัตโนมัติ
     // =========================================================================
-    const PUBLISHED_CSV_URL = '';
+    const PUBLISHED_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTFw-vSNtGDi2XSkpzkGfmlmStEyhKiN1qGdcqjhd4H4D27iLCHxAyoZ2fd7wzp-1xjWi8dEvxjkYyt/pub?gid=1829357776&single=true&output=csv';
     const SHEET_ID = '1yA8i5cAi3NxIwtOq8MCCnzeNwkcnjWCC2LqnlvwyzbY';
     const SHEET_NAME = 'All_IPD';
     const CSV_URL = PUBLISHED_CSV_URL || `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
