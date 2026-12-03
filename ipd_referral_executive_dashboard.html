@@ -22,7 +22,6 @@
 </head>
 <body class="antialiased">
 
-  <!-- Top Navigation / Header -->
   <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div>
@@ -35,15 +34,15 @@
 
       <div class="flex flex-wrap items-center gap-2 no-print">
         <div class="bg-slate-800 p-1 rounded-lg flex text-sm">
-          <button onclick="setFilter('all')" id="btn-all" class="filter-btn px-3 py-1.5 rounded-md font-medium transition bg-teal-600 text-white">ทั้งหมด</button>
-          <button onclick="setFilter('2569')" id="btn-2569" class="filter-btn px-3 py-1.5 rounded-md font-medium transition text-slate-300 hover:text-white">ปีงบ 2569</button>
-          <button onclick="setFilter('2570')" id="btn-2570" class="filter-btn px-3 py-1.5 rounded-md font-medium transition text-slate-300 hover:text-white">ปีงบ 2570</button>
+          <button type="button" onclick="setFilter('all')" id="btn-all" class="filter-btn px-3 py-1.5 rounded-md font-medium transition bg-teal-600 text-white">ทั้งหมด</button>
+          <button type="button" onclick="setFilter('2569')" id="btn-2569" class="filter-btn px-3 py-1.5 rounded-md font-medium transition text-slate-300 hover:text-white">ปีงบ 2569</button>
+          <button type="button" onclick="setFilter('2570')" id="btn-2570" class="filter-btn px-3 py-1.5 rounded-md font-medium transition text-slate-300 hover:text-white">ปีงบ 2570</button>
         </div>
-        <button onclick="exportCSV()" class="bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+        <button type="button" onclick="exportCSV()" class="bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
           Export CSV
         </button>
-        <button onclick="window.print()" class="bg-teal-600 hover:bg-teal-500 text-white text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+        <button type="button" onclick="window.print()" class="bg-teal-600 hover:bg-teal-500 text-white text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
           พิมพ์รายงาน
         </button>
@@ -53,9 +52,7 @@
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- KPI Cards Grid -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-      <!-- KPI 1 -->
       <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
         <p class="text-xs font-medium text-slate-500">ยอดส่งต่อทั้งหมด</p>
         <div class="mt-2 flex items-baseline justify-between">
@@ -65,7 +62,6 @@
         <p id="kpi-total-sub" class="mt-2 text-xs text-teal-600 font-medium">เฉลี่ย 0.00 ราย/เดือน</p>
       </div>
 
-      <!-- KPI 2 -->
       <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
         <p class="text-xs font-medium text-slate-500">ส่งต่อ &lt; 6 ชม. : &ge; 6 ชม.</p>
         <div class="mt-2 flex items-baseline justify-between">
@@ -79,7 +75,6 @@
         <p id="kpi-u6-pct" class="mt-1 text-xs text-slate-500">&lt;6 ชม. 0.00% | &ge;6 ชม. 0.00%</p>
       </div>
 
-      <!-- KPI 3 -->
       <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
         <p class="text-xs font-medium text-slate-500">ใส่ท่อช่วยหายใจ (ET-Tube)</p>
         <div class="mt-2 flex items-baseline justify-between">
@@ -89,7 +84,6 @@
         <p id="kpi-ettube-sub" class="mt-2 text-xs text-indigo-600 font-medium">คิดเป็น 0.00% ของยอดส่งต่อ</p>
       </div>
 
-      <!-- KPI 4 -->
       <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
         <p class="text-xs font-medium text-slate-500">ความสอดคล้อง Dx. (ตรง)</p>
         <div class="mt-2 flex items-baseline justify-between">
@@ -99,7 +93,6 @@
         <p id="kpi-dxmatch-sub" class="mt-2 text-xs text-slate-500">คำนวณจากเคสที่ประเมินแล้ว</p>
       </div>
 
-      <!-- KPI 5 -->
       <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
         <p class="text-xs font-medium text-slate-500">อายุเฉลี่ยผู้ป่วยส่งต่อ</p>
         <div class="mt-2 flex items-baseline justify-between">
@@ -109,7 +102,6 @@
         <p id="kpi-age-sub" class="mt-2 text-xs text-slate-500">ต่ำสุด - – สูงสุด - ปี</p>
       </div>
 
-      <!-- KPI 6 -->
       <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
         <p class="text-xs font-medium text-slate-500">เสียชีวิตหลังส่งต่อ (ติดตาม)</p>
         <div class="mt-2 flex items-baseline justify-between">
@@ -119,9 +111,7 @@
       </div>
     </section>
 
-    <!-- Main Charts Row -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Chart 1: Monthly Referrals & Critical Rate -->
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 lg:col-span-2">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
           <div>
@@ -135,14 +125,13 @@
         </div>
       </div>
 
-      <!-- Chart 2: Dx Concordance -->
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80">
         <div class="flex items-center justify-between mb-4">
           <div>
             <h2 class="text-base font-bold text-slate-800">สัดส่วนความสอดคล้อง Dx.</h2>
             <p class="text-xs text-slate-500">จำแนกตามผลการวินิจฉัยปลายทาง</p>
           </div>
-          <button onclick="toggleDxChart()" class="text-xs bg-teal-50 text-teal-700 hover:bg-teal-100 px-2.5 py-1 rounded-md font-medium transition no-print">สลับกราฟ</button>
+          <button type="button" onclick="toggleDxChart()" class="text-xs bg-teal-50 text-teal-700 hover:bg-teal-100 px-2.5 py-1 rounded-md font-medium transition no-print">สลับกราฟ</button>
         </div>
         <div class="relative h-60 flex items-center justify-center">
           <canvas id="dxConcordanceChart"></canvas>
@@ -151,9 +140,7 @@
       </div>
     </section>
 
-    <!-- Secondary Chart + AI Insights -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Chart 3: Top Clinical Groups -->
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80">
         <div class="mb-4">
           <h2 class="text-base font-bold text-slate-800">กลุ่มโรค/ภาวะที่ส่งต่อสูงสุด</h2>
@@ -164,7 +151,6 @@
         </div>
       </div>
 
-      <!-- AI Executive Insights & Data Quality -->
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 lg:col-span-2 flex flex-col justify-between">
         <div>
           <div class="flex items-center gap-2 mb-3">
@@ -181,7 +167,6 @@
       </div>
     </section>
 
-    <!-- Monthly Summary Table (Same structure as ipd_executive_dashboard) -->
     <section class="bg-white rounded-xl shadow-sm border border-slate-200/80 overflow-hidden">
       <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
@@ -216,7 +201,6 @@
       </div>
     </section>
 
-    <!-- Searchable Case Registry Table -->
     <section class="bg-white rounded-xl shadow-sm border border-slate-200/80 overflow-hidden">
       <div class="p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
@@ -266,11 +250,6 @@
   </main>
 
   <script>
-    // =========================================================================
-    // ตั้งค่าแหล่งข้อมูล Google Sheets (รูปแบบเดียวกับ ipd_executive_dashboard)
-    // วิธีที่ 1: ใส่ลิงก์ที่ได้จาก "ไฟล์ > แชร์ > เผยแพร่ไปยังเว็บ (.csv)" ของแท็บ All_IPD
-    // วิธีที่ 2: หากแชร์ไฟล์แบบ "ทุกคนที่มีลิงก์ดูได้" ให้เว้น PUBLISHED_CSV_URL ว่างไว้ ระบบจะดึงจาก SHEET_ID + SHEET_NAME อัตโนมัติ
-    // =========================================================================
     const PUBLISHED_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTFw-vSNtGDi2XSkpzkGfmlmStEyhKiN1qGdcqjhd4H4D27iLCHxAyoZ2fd7wzp-1xjWi8dEvxjkYyt/pub?gid=1829357776&single=true&output=csv';
     const SHEET_ID = '1yA8i5cAi3NxIwtOq8MCCnzeNwkcnjWCC2LqnlvwyzbY';
     const SHEET_NAME = 'All_IPD';
@@ -293,10 +272,8 @@
         if (c === '"' && inQuotes && next === '"') { cell += '"'; i++; }
         else if (c === '"') { inQuotes = !inQuotes; }
         else if (c === ',' && !inQuotes) { row.push(cell.trim()); cell = ''; }
-        else if ((c === '' || c === '
-') && !inQuotes) {
-          if (c === '' && next === '
-') i++;
+        else if ((c === '\r' || c === '\n') && !inQuotes) {
+          if (c === '\r' && next === '\n') i++;
           row.push(cell.trim());
           if (row.some(v => v !== '')) rows.push(row);
           row = []; cell = '';
@@ -446,8 +423,10 @@
         btn.classList.add('text-slate-300');
       });
       const activeBtn = document.getElementById('btn-' + filter);
-      activeBtn.classList.add('bg-teal-600', 'text-white');
-      activeBtn.classList.remove('text-slate-300');
+      if (activeBtn) {
+        activeBtn.classList.add('bg-teal-600', 'text-white');
+        activeBtn.classList.remove('text-slate-300');
+      }
       updateDashboard();
     }
 
@@ -524,13 +503,11 @@
       const minAge = ages.length ? Math.min(...ages) : 0;
       const maxAge = ages.length ? Math.max(...ages) : 0;
 
-      // KPI 1
       document.getElementById('kpi-total').textContent = fmt(sumTotal);
       document.getElementById('kpi-total-sub').textContent = count > 0
         ? `เฉลี่ย ${fmtDec(sumTotal / count)} ราย/เดือน (${count} เดือน)`
         : 'ไม่มีข้อมูล';
 
-      // KPI 2
       const u6Pct = sumTotal > 0 ? (sumU6 / sumTotal) * 100 : 0;
       const over6Pct = sumTotal > 0 ? (sumOver6 / sumTotal) * 100 : 0;
       document.getElementById('kpi-u6-ratio').textContent = `${fmt(sumU6)} : ${fmt(sumOver6)}`;
@@ -538,12 +515,10 @@
       document.getElementById('bar-over6').style.width = `${over6Pct}%`;
       document.getElementById('kpi-u6-pct').textContent = `<6 ชม. ${fmtDec(u6Pct)}% | ≥6 ชม. ${fmtDec(over6Pct)}%`;
 
-      // KPI 3
       const etPct = sumTotal > 0 ? (sumET / sumTotal) * 100 : 0;
       document.getElementById('kpi-ettube').textContent = fmt(sumET);
       document.getElementById('kpi-ettube-sub').textContent = `คิดเป็น ${fmtDec(etPct)}% ของยอดส่งต่อ`;
 
-      // KPI 4
       const evaluated = sumMatch + sumMiss;
       if (evaluated > 0) {
         document.getElementById('kpi-dxmatch').textContent = fmtDec((sumMatch / evaluated) * 100);
@@ -553,7 +528,6 @@
         document.getElementById('kpi-dxmatch-sub').textContent = `รอผลประเมิน (${fmt(sumUnknown)} ราย)`;
       }
 
-      // KPI 5
       document.getElementById('kpi-age').textContent = ages.length ? fmtDec(avgAge) : '-';
       document.getElementById('kpi-age-sub').textContent = ages.length
         ? `ต่ำสุด ${fmt(minAge)} – สูงสุด ${fmt(maxAge)} ปี`
@@ -567,25 +541,21 @@
         ageBadge.className = 'text-xs font-semibold px-1.5 py-0.5 rounded bg-teal-50 text-teal-700';
       }
 
-      // KPI 6
       const overallDeathRate = sumTotal > 0 ? (sumDeaths / sumTotal) * 100 : 0;
       document.getElementById('kpi-dead').innerHTML = `${fmt(sumDeaths)} <span class="text-base font-semibold text-slate-700">(${fmtDec(overallDeathRate)}%)</span>`;
 
-      // Dx Pills
       document.getElementById('dx-summary-pills').innerHTML = `
         <div class="bg-teal-50 text-teal-800 p-1.5 rounded"><div class="font-bold">Dx. ตรง</div><div>${fmt(sumMatch)}</div></div>
         <div class="bg-rose-50 text-rose-800 p-1.5 rounded"><div class="font-bold">ไม่ตรง</div><div>${fmt(sumMiss)}</div></div>
         <div class="bg-slate-100 text-slate-700 p-1.5 rounded"><div class="font-bold">ไม่ระบุ</div><div>${fmt(sumUnknown)}</div></div>
       `;
 
-      // Top Dx Groups
       const groupCounts = {};
       records.forEach(r => { groupCounts[r.dxGroup] = (groupCounts[r.dxGroup] || 0) + 1; });
       const topGroups = Object.entries(groupCounts)
         .map(([group, val]) => ({ group, count: val }))
         .sort((a, b) => b.count - a.count);
 
-      // Top Hospital
       const hospCounts = {};
       records.forEach(r => { hospCounts[r.hosp] = (hospCounts[r.hosp] || 0) + 1; });
       const topHosp = Object.entries(hospCounts).sort((a, b) => b[1] - a[1])[0];
@@ -603,7 +573,7 @@
       const total = records.length;
       const missingHN = records.filter(r => r.hn === '-').length;
       const maxMonth = [...monthlyData].sort((a, b) => b.total - a.total)[0];
-      const minMonth = [...monthlyData].sort((a, b) => a.total - b.total)[0];
+      const minMonth = [...monthlyData].sort((a, b) => a.total - a.total)[0];
       const latestDate = records.map(r => r.date).sort().pop() || '-';
 
       document.getElementById('ai-insights-grid').innerHTML = `
@@ -646,7 +616,6 @@
     function renderCharts(monthlyData, dxSums, topGroups) {
       const labels = monthlyData.map(d => d.month);
 
-      // Chart 1: Stacked Bar (<6hr / >=6hr) + Line (ET-Tube %)
       if (chart1) chart1.destroy();
       chart1 = new Chart(document.getElementById('referralTrendChart'), {
         type: 'bar',
@@ -700,7 +669,6 @@
         }
       });
 
-      // Chart 2: Dx Concordance
       if (chart2) chart2.destroy();
       chart2 = new Chart(document.getElementById('dxConcordanceChart'), {
         type: dxChartMode,
@@ -726,7 +694,6 @@
         }
       });
 
-      // Chart 3: Top Dx Groups
       if (chart3) chart3.destroy();
       chart3 = new Chart(document.getElementById('topDxGroupChart'), {
         type: 'bar',
@@ -851,8 +818,7 @@
       const data = getFilteredRecords();
       const headers = ['วันที่ Refer', 'ปีงบประมาณ', 'HN', 'ชื่อ-สกุล', 'อายุ', 'รพ.ที่ส่งต่อ', 'Dx.', 'Last Dx.', 'ET-Tube', '< 6 hr', 'Miss Dx.', 'ผลติดตาม'];
       const rows = data.map(r => [r.date, r.fy, r.hn, `"${r.name}"`, r.age ?? '', `"${r.hosp}"`, `"${r.dx.replace(/"/g, '""')}"`, `"${r.lastDx.replace(/"/g, '""')}"`, r.et ? 'Yes' : '', r.u6 ? 'Yes' : '', r.miss, `"${r.followup.replace(/"/g, '""')}"`]);
-      const csv = '﻿' + [headers.join(','), ...rows.map(r => r.join(','))].join('
-');
+      const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
