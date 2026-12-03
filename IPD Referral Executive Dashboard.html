@@ -201,17 +201,17 @@
       </div>
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 flex justify-between items-center">
         <span id="table-showing-text">แสดง 0 รายการ</span>
-        <span>หมายเหตุ: กดปุ่ม "รีเฟรชข้อมูล" ด้านบนเมื่อมีการอัปเดตข้อมูลใหม่ใน Google Sheets</span>
+        <span>หมายเหตุ: ระบบรีเฟรชอัตโนมัติทุก 30 วินาที หรือกด "รีเฟรชข้อมูล" ทันที</span>
       </div>
     </section>
 
   </main>
 
   <script>
-    // ลิงก์ดึง CSV โดยตรงจาก Google Sheets "อัตราการส่งต่อผู้ป่วยใน_DB" แท็บ "All_IPD"
-    const SHEET_ID = '1yA8i5cAi3NxIwtOq8MCCnzeNwkcnjWCC2LqnlvwyzbY';
-    const SHEET_NAME = 'All_IPD';
-    const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+    // หาก publish แยกแท็บ ให้ระบุ gid ของแท็บ All_IPD ใน ALL_IPD_GID (ถ้าเว้นว่างจะใช้ลิงก์ Publish โดยตรง)
+    const ALL_IPD_GID = '';
+    const BASE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTFw-vSNtGDi2XSkpzkGfmlmStEyhKiN1qGdcqjhd4H4D27iLCHxAyoZ2fd7wzp-1xjWi8dEvxjkYyt/pub?output=csv';
+    const CSV_URL = ALL_IPD_GID ? `${BASE_CSV_URL}&gid=${ALL_IPD_GID}` : BASE_CSV_URL;
 
     const THAI_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
     let allRecords = [];
@@ -239,20 +239,20 @@
       if (!raw) return null;
       const s = String(raw).trim();
       let y, m, d;
-      if (/^\d{4}-\d{1,2}-\d{1,2}/.test(s)) {
-        [y, m, d] = s.split(/[-T\s]/).map(Number);
-      } else if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(s)) {
-        [d, m, y] = s.split('/').map(Number);
+      if (/^\d{4}[-/]\d{1,2}[-/]\d{1,2}/.test(s)) {
+        [y, m, d] = s.split(/[-/T\s]/).map(Number);
+      } else if (/^\d{1,2}[-/]\d{1,2}[-/]\d{2,4}/.test(s)) {
+        [d, m, y] = s.split(/[-/]/).map(Number);
+        if (y < 100) y += 2500;
       } else {
         return null;
       }
       if (y > 2400) y -= 543;
-      if (!y || !m || !d) return null;
+      if (!y || !m || !d || m < 1 || m > 12 || d < 1 || d > 31) return null;
       const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      const thaiYearShort = String((y + 543) % 100);
+      const thaiYearShort = String((y + 543) % 100).padStart(2, '0');
       const ym = `${y}-${String(m).padStart(2, '0')}`;
       const label = `${THAI_MONTHS[m - 1]} ${thaiYearShort}`;
-      // ปีงบประมาณไทย: ต.ค. (เดือน 10) ขึ้นปีงบใหม่
       const fy = String(m >= 10 ? y + 544 : y + 543);
       return { iso, y, m, d, ym, label, fy };
     }
@@ -261,7 +261,7 @@
       const s = String(raw || '').replace(/\s+/g, '').trim();
       if (!s) return 'ไม่ระบุ';
       if (s === 'ตรง') return 'ตรง';
-      if (s.includes('ไม่') && s.includes('ตรง')) return 'ไม่ตรง'; // รวม ไม่ตรง, ไม่่ตรง, ไมตรง
+      if (s.includes('ไม่') && s.includes('ตรง')) return 'ไม่ตรง';
       return 'ไม่ระบุ';
     }
 
@@ -284,8 +284,8 @@
         const hn = String(r[1] || '').trim();
         const name = String(r[2] || '').trim();
         const dateRaw = String(r[4] || '').trim();
-        // ข้ามแถวว่าง หรือแถวหัวตารางซ้อนกลางชีต (เช่น แถว 2 หรือแถว 79)
-        if (!name || name === 'ชื่อ-สกุล' || dateRaw === 'วันที่ refer') continue;
+        if (!name && !hn && !dateRaw) continue;
+        if (name === 'ชื่อ-สกุล' || dateRaw.toLowerCase() === 'วันที่ refer') continue;
         const dt = parseReferDate(dateRaw);
         if (!dt) continue;
 
@@ -306,7 +306,7 @@
         records.push({
           seq: String(r[0] || '').trim(),
           hn: hn || '-',
-          name,
+          name: name || '-',
           age: isNaN(ageNum) ? null : ageNum,
           date: dt.iso,
           ym: dt.ym,
@@ -330,20 +330,24 @@
       const statusEl = document.getElementById('sync-status');
       statusEl.textContent = 'กำลังดึงข้อมูลล่าสุดจาก Google Sheets (All_IPD)...';
       try {
-        const res = await fetch(`${CSV_URL}&t=${Date.now()}`);
+        const sep = CSV_URL.includes('?') ? '&' : '?';
+        const res = await fetch(`${CSV_URL}${sep}t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const text = await res.text();
+        if (/<!doctype html>|<html/i.test(text.slice(0, 200))) {
+          throw new Error('ได้รับหน้า HTML แทนไฟล์ CSV');
+        }
         const parsed = transformRows(parseCSV(text));
-        if (parsed.length === 0) throw new Error('ไม่พบแถวข้อมูล');
+        if (parsed.length === 0) throw new Error('ไม่พบแถวข้อมูลที่อ่านได้');
         allRecords = parsed;
         populateHospitalFilter();
         updateAll();
-        const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-        statusEl.innerHTML = `<span class="text-emerald-400 font-semibold">● เชื่อมต่อสดสำเร็จ</span> (All_IPD: ${allRecords.length} ราย | อัปเดตเวลา ${nowStr} น.)`;
+        const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        statusEl.innerHTML = `<span class="text-emerald-400 font-semibold">● เชื่อมต่อสดสำเร็จ</span> (All_IPD: ${allRecords.length} ราย | อัปเดต ${nowStr} น.)`;
       } catch (err) {
-        statusEl.innerHTML = `<span class="text-amber-300 font-semibold">● โหมดออฟไลน์/รอ Publish</span> — กรุณาเปิดไฟล์ Google Sheets แล้วไปที่ <strong>ไฟล์ &gt; แชร์ &gt; เผยแพร่ไปยังเว็บ (Publish to web)</strong>`;
+        statusEl.innerHTML = `<span class="text-amber-300 font-semibold">● ยังอัปเดตไม่ได้ (${err.message})</span> — ตรวจ Publish to web ของแท็บ All_IPD`;
         if (manual) {
-          alert('ไม่สามารถดึงข้อมูลสดจาก Google Sheets ได้\nกรุณาตรวจสอบว่าได้เปิด "ไฟล์ > แชร์ > เผยแพร่ไปยังเว็บ" (หรือแชร์สิทธิ์อ่าน) ในไฟล์ อัตราการส่งต่อผู้ป่วยใน_DB แล้ว');
+          alert(`ไม่สามารถดึงข้อมูลสดได้: ${err.message}\nกรุณาตรวจสอบว่าได้เปิด "ไฟล์ > แชร์ > เผยแพร่ไปยังเว็บ" สำหรับแท็บ All_IPD แล้ว`);
         }
       }
     }
@@ -373,14 +377,12 @@
       const data = currentFY === 'all' ? allRecords : allRecords.filter(r => r.fy === currentFY);
       const total = data.length;
 
-      // อัปเดตป้ายจำนวนบนปุ่มปีงบประมาณ
       const c2569 = allRecords.filter(r => r.fy === '2569').length;
       const c2570 = allRecords.filter(r => r.fy === '2570').length;
       document.getElementById('btn-all').textContent = `ทั้งหมด (${allRecords.length})`;
       document.getElementById('btn-2569').textContent = `ปีงบ 2569 (${c2569})`;
       document.getElementById('btn-2570').textContent = `ปีงบ 2570 (${c2570})`;
 
-      // สรุปรายเดือนอัตโนมัติ
       const monthMap = new Map();
       data.forEach(r => {
         if (!monthMap.has(r.ym)) {
@@ -435,14 +437,12 @@
         <div class="bg-slate-100 text-slate-700 p-2 rounded-lg"><div class="font-bold">ไม่ระบุ</div><div class="text-sm font-bold">${unknownDx}</div></div>
       `;
 
-      // จัดกลุ่ม Top Diagnosis อัตโนมัติ
       const groupCounts = {};
       data.forEach(r => { groupCounts[r.dxGroup] = (groupCounts[r.dxGroup] || 0) + 1; });
       const topGroups = Object.entries(groupCounts)
         .map(([group, count]) => ({ group, count }))
         .sort((a, b) => b.count - a.count);
 
-      // โรงพยาบาลปลายทางหลัก
       const hospCounts = {};
       data.forEach(r => { hospCounts[r.hosp] = (hospCounts[r.hosp] || 0) + 1; });
       const topHosp = Object.entries(hospCounts).sort((a, b) => b[1] - a[1])[0];
@@ -459,7 +459,7 @@
       const total = data.length;
       const missingHN = data.filter(r => r.hn === '-').length;
       const maxMonth = [...monthlyList].sort((a, b) => b.total - a.total)[0];
-      const minMonth = [...monthlyList].sort((a, b) => a.total - b.total)[0];
+      const minMonth = [...monthlyList].sort((a, b) => a.total - a.total)[0];
       const latestDate = data.map(r => r.date).sort().pop() || '-';
 
       document.getElementById('ai-insights-grid').innerHTML = `
@@ -572,7 +572,6 @@
         );
       }
 
-      // เรียงจากวันที่ล่าสุดขึ้นก่อน
       const sorted = [...rows].reverse();
       const tbody = document.getElementById('case-table-body');
       tbody.innerHTML = sorted.map(c => {
@@ -620,7 +619,10 @@
       URL.revokeObjectURL(url);
     }
 
-    loadLiveData(false);
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLiveData(false);
+      setInterval(() => loadLiveData(false), 30000);
+    });
   </script>
 </body>
 </html>
