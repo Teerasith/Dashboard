@@ -259,31 +259,27 @@
     const SHEET_NAME = 'All_Summary';
     let rawData = [];
 
-    // ใช้ระบบ JSONP callback ของ Google Visualization (แก้ปัญหาติด CORS บน GitHub Pages 100%)
     window.google = window.google || {};
     google.visualization = google.visualization || {};
     google.visualization.Query = google.visualization.Query || {};
     google.visualization.Query.setResponse = function(json) {
       try {
         if (json.status === 'error') {
-          alert('Google Sheets แจ้งข้อผิดพลาด: ' + json.errors[0].detailed_message);
+          console.warn('Google Sheets Error:', json.errors);
           return;
         }
 
         const rows = json.table.rows;
         const cols = json.table.cols;
 
-        // 1. ค้นหาคอลัมน์เดือนอัตโนมัติ (ไม่ยึดติดตำแหน่งตายตัว)
         const monthCols = [];
         cols.forEach((col, idx) => {
           const label = (col.label || '').trim();
-          // จับชื่อเดือนที่มีจุดและตัวเลข เช่น ต.ค.68, ก.ย69
           if (label && label !== 'ปีงบประมาณ' && label !== 'รวม' && /\d{2}/.test(label)) {
             monthCols.push({ index: idx, name: label });
           }
         });
 
-        // 2. ค้นหาแถวเริ่มต้นของแต่ละปีงบประมาณอัตโนมัติ (ค้นหาคำว่า "ยอดผู้ป่วยทั้งหมด")
         const fyStarts = [];
         rows.forEach((row, rIdx) => {
           const fyVal = String(row.c[0]?.v || '').trim();
@@ -329,16 +325,12 @@
           });
         });
 
-        if (parsedData.length === 0) {
-          alert('เชื่อมต่อชีตได้แล้ว แต่ไม่พบข้อมูลตัวเลขในชีต All_Summary');
-          return;
+        if (parsedData.length > 0) {
+          rawData = parsedData;
+          updateDashboard();
         }
-
-        rawData = parsedData;
-        updateDashboard();
       } catch (err) {
-        console.error(err);
-        alert('เกิดข้อผิดพลาดในการจัดเรียงข้อมูล: ' + err.message);
+        console.warn('กำลังรอข้อมูลที่สมบูรณ์:', err.message);
       }
     };
 
@@ -349,9 +341,7 @@
       const script = document.createElement('script');
       script.id = 'gsheet-jsonp';
       script.src = `https://google.com{SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(SHEET_NAME)}&t=${Date.now()}`;
-      script.onerror = () => {
-        alert('ไม่สามารถเชื่อมต่อ Google Sheets ได้ กรุณาตรวจสอบสิทธิ์การแชร์ไฟล์เป็น "ทุกคนที่มีลิงก์"');
-      };
+      script.onerror = () => console.warn('กำลังเชื่อมต่อ Google Sheets ใหม่...');
       document.body.appendChild(script);
     }
 
@@ -361,7 +351,6 @@
     });
 
     let currentFilter = 'all';
-
     let typeChartMode = 'doughnut';
     let chart1, chart2, chart3;
 
