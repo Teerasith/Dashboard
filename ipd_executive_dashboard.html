@@ -259,47 +259,52 @@
     const SHEET_NAME = 'All_Summary';
     let rawData = [];
 
-    // ฟังก์ชันดึงข้อมูลจาก Google Sheets แบบเรียลไทม์
-    async function loadGoogleSheetData() {
-      const url = `https://google.com{SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}&t=${Date.now()}`;
+    // ใช้ระบบ JSONP callback ของ Google Visualization (แก้ปัญหาติด CORS บน GitHub Pages 100%)
+    window.google = window.google || {};
+    google.visualization = google.visualization || {};
+    google.visualization.Query = google.visualization.Query || {};
+    google.visualization.Query.setResponse = function(json) {
       try {
-        const response = await fetch(url);
-        const text = await response.text();
-        // ตัดส่วนหัว-ท้ายของ Google Visualization response เพื่อแปลงเป็น JSON
-        const jsonString = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
-        const json = JSON.parse(jsonString);
-        const rows = json.table.rows;
-
-        // ดึงชื่อเดือนจากหัวตาราง (คอลัมน์ C ถึง N คือ index 2 ถึง 13)
-        const monthCols = [];
-        for (let c = 2; c <= 13; c++) {
-          const colLabel = json.table.cols[c]?.label || '';
-          if (colLabel && colLabel !== 'รวม') {
-            monthCols.push({ index: c, name: colLabel });
-          }
+        if (json.status === 'error') {
+          alert('Google Sheets แจ้งข้อผิดพลาด: ' + json.errors[0].detailed_message);
+          return;
         }
 
-        // แปลงโครงสร้างข้อมูลจากแนวนอน (ตารางชีต) เป็นแนวตั้ง (ตามโครงสร้าง rawData เดิม)
-        const parsedData = [];
+        const rows = json.table.rows;
+        const cols = json.table.cols;
+
+        // 1. ค้นหาคอลัมน์เดือนอัตโนมัติ (ไม่ยึดติดตำแหน่งตายตัว)
+        const monthCols = [];
+        cols.forEach((col, idx) => {
+          const label = (col.label || '').trim();
+          // จับชื่อเดือนที่มีจุดและตัวเลข เช่น ต.ค.68, ก.ย69
+          if (label && label !== 'ปีงบประมาณ' && label !== 'รวม' && /\d{2}/.test(label)) {
+            monthCols.push({ index: idx, name: label });
+          }
+        });
+
+        // 2. ค้นหาแถวเริ่มต้นของแต่ละปีงบประมาณอัตโนมัติ (ค้นหาคำว่า "ยอดผู้ป่วยทั้งหมด")
+        const fyStarts = [];
+        rows.forEach((row, rIdx) => {
+          const fyVal = String(row.c[0]?.v || '').trim();
+          const labelVal = String(row.c[1]?.v || '').trim();
+          if (labelVal.includes('ยอดผู้ป่วยทั้งหมด') && fyVal) {
+            fyStarts.push({ fy: fyVal, startRow: rIdx });
+          }
+        });
+
         const getVal = (rowIdx, colIdx) => {
           const cell = rows[rowIdx]?.c[colIdx];
-          return cell && cell.v !== null ? Number(cell.v) : 0;
+          return cell && cell.v !== null && !isNaN(Number(cell.v)) ? Number(cell.v) : 0;
         };
 
-        // วนลูปอ่านข้อมูลทีละปีงบประมาณ (2569 และ 2570)
-        const fyConfigs = [
-          { fy: '2569', startRow: 0 }, // แถวที่ 2 ในชีต (index 0 ใน rows)
-          { fy: '2570', startRow: 13 } // แถวที่ 15 ในชีต (index 13 ใน rows)
-        ];
-
-        fyConfigs.forEach(cfg => {
+        const parsedData = [];
+        fyStarts.forEach(cfg => {
           const r = cfg.startRow;
           monthCols.forEach(m => {
             const total = getVal(r, m.index);
-            // ดึงเฉพาะเดือนที่มีการกรอกข้อมูลยอดผู้ป่วยแล้ว (มากกว่า 0)
             if (total > 0) {
-              // ปรับชื่อเดือนให้ตรงกับปีงบประมาณ 2570 (เช่น ต.ค.68 -> ต.ค. 69)
-              let displayMonth = m.name.replace(/([ก-ฮ]+\.)(\d+)/, '$1 $2');
+              let displayMonth = m.name.replace(/([ก-ฮ]+\.?)(\d+)/, '$1 $2');
               if (cfg.fy === '2570') {
                 displayMonth = displayMonth.replace('68', '69').replace('69', '70');
               }
@@ -324,21 +329,39 @@
           });
         });
 
+        if (parsedData.length === 0) {
+          alert('เชื่อมต่อชีตได้แล้ว แต่ไม่พบข้อมูลตัวเลขในชีต All_Summary');
+          return;
+        }
+
         rawData = parsedData;
-        updateDashboard(); // สั่งอัปเดตกราฟและตัวเลขทันที
-      } catch (error) {
-        console.error('ดึงข้อมูลไม่สำเร็จ:', error);
-        alert('ไม่สามารถดึงข้อมูลจาก Google Sheets ได้ กรุณาตรวจสอบสิทธิ์การแชร์ไฟล์เป็น "ทุกคนที่มีลิงก์"');
+        updateDashboard();
+      } catch (err) {
+        console.error(err);
+        alert('เกิดข้อผิดพลาดในการจัดเรียงข้อมูล: ' + err.message);
       }
+    };
+
+    function loadGoogleSheetData() {
+      const oldScript = document.getElementById('gsheet-jsonp');
+      if (oldScript) oldScript.remove();
+
+      const script = document.createElement('script');
+      script.id = 'gsheet-jsonp';
+      script.src = `https://google.com{SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(SHEET_NAME)}&t=${Date.now()}`;
+      script.onerror = () => {
+        alert('ไม่สามารถเชื่อมต่อ Google Sheets ได้ กรุณาตรวจสอบสิทธิ์การแชร์ไฟล์เป็น "ทุกคนที่มีลิงก์"');
+      };
+      document.body.appendChild(script);
     }
 
-    // สั่งโหลดข้อมูลทันทีที่เปิดหน้าเว็บ และตั้งเวลาอัปเดตอัตโนมัติทุกๆ 30 วินาที
     window.addEventListener('DOMContentLoaded', () => {
       loadGoogleSheetData();
       setInterval(loadGoogleSheetData, 30000);
     });
 
     let currentFilter = 'all';
+
     let typeChartMode = 'doughnut';
     let chart1, chart2, chart3;
 
