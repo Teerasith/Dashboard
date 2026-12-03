@@ -255,21 +255,88 @@
   </main>
 
   <script>
-    const rawData = [
-      { fy: '2569', month: 'ต.ค. 68', total: 181, oldP: 25, newP: 156, t1: 0, t2: 548, t3: 65, t4: 0, bedDays: 627, occ: 67.42, discharged: 182, deaths: 2, deathRate: 1.11 },
-      { fy: '2569', month: 'พ.ย. 68', total: 183, oldP: 15, newP: 168, t1: 0, t2: 517, t3: 83, t4: 1, bedDays: 579, occ: 64.33, discharged: 183, deaths: 2, deathRate: 1.09 },
-      { fy: '2569', month: 'ธ.ค. 68', total: 158, oldP: 7, newP: 151, t1: 0, t2: 407, t3: 77, t4: 0, bedDays: 460, occ: 49.46, discharged: 158, deaths: 3, deathRate: 1.90 },
-      { fy: '2569', month: 'ม.ค. 69', total: 195, oldP: 9, newP: 186, t1: 0, t2: 555, t3: 89, t4: 0, bedDays: 573, occ: 61.61, discharged: 195, deaths: 0, deathRate: 0.00 },
-      { fy: '2569', month: 'ก.พ. 69', total: 212, oldP: 18, newP: 194, t1: 0, t2: 618, t3: 77, t4: 0, bedDays: 643, occ: 76.55, discharged: 212, deaths: 4, deathRate: 1.89 },
-      { fy: '2569', month: 'มี.ค. 69', total: 220, oldP: 31, newP: 189, t1: 0, t2: 617, t3: 72, t4: 0, bedDays: 696, occ: 74.84, discharged: 198, deaths: 3, deathRate: 1.36 },
-      { fy: '2569', month: 'เม.ย. 69', total: 226, oldP: 16, newP: 210, t1: 0, t2: 722, t3: 93, t4: 0, bedDays: 765, occ: 85.00, discharged: 224, deaths: 6, deathRate: 2.65 },
-      { fy: '2569', month: 'พ.ค. 69', total: 203, oldP: 16, newP: 187, t1: 0, t2: 648, t3: 73, t4: 0, bedDays: 670, occ: 72.04, discharged: 208, deaths: 4, deathRate: 1.97 },
-      { fy: '2569', month: 'มิ.ย. 69', total: 215, oldP: 17, newP: 198, t1: 0, t2: 785, t3: 68, t4: 0, bedDays: 788, occ: 87.56, discharged: 210, deaths: 1, deathRate: 0.46 },
-      { fy: '2569', month: 'ก.ค. 69', total: 245, oldP: 24, newP: 221, t1: 0, t2: 771, t3: 82, t4: 0, bedDays: 834, occ: 89.68, discharged: 245, deaths: 6, deathRate: 2.38 },
-      { fy: '2569', month: 'ส.ค. 69', total: 252, oldP: 28, newP: 224, t1: 0, t2: 807, t3: 73, t4: 0, bedDays: 796, occ: 85.59, discharged: 250, deaths: 4, deathRate: 1.58 },
-      { fy: '2569', month: 'ก.ย. 69', total: 259, oldP: 25, newP: 234, t1: 0, t2: 582, t3: 202, t4: 0, bedDays: 776, occ: 57.50, discharged: 233, deaths: 7, deathRate: 2.70 },
-      { fy: '2570', month: 'ต.ค. 69', total: 229, oldP: 21, newP: 208, t1: 4, t2: 1993, t3: 299, t4: 9, bedDays: 817, occ: 87.85, discharged: 229, deaths: 2, deathRate: 0.80 }
-    ];
+    const SHEET_ID = '11a3EVd4R2WAPlVaKhRvZLCngBt44DDsJOVmJ1lc6JnA';
+    const SHEET_NAME = 'All_Summary';
+    let rawData = [];
+
+    // ฟังก์ชันดึงข้อมูลจาก Google Sheets แบบเรียลไทม์
+    async function loadGoogleSheetData() {
+      const url = `https://google.com{SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}&t=${Date.now()}`;
+      try {
+        const response = await fetch(url);
+        const text = await response.text();
+        // ตัดส่วนหัว-ท้ายของ Google Visualization response เพื่อแปลงเป็น JSON
+        const jsonString = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
+        const json = JSON.parse(jsonString);
+        const rows = json.table.rows;
+
+        // ดึงชื่อเดือนจากหัวตาราง (คอลัมน์ C ถึง N คือ index 2 ถึง 13)
+        const monthCols = [];
+        for (let c = 2; c <= 13; c++) {
+          const colLabel = json.table.cols[c]?.label || '';
+          if (colLabel && colLabel !== 'รวม') {
+            monthCols.push({ index: c, name: colLabel });
+          }
+        }
+
+        // แปลงโครงสร้างข้อมูลจากแนวนอน (ตารางชีต) เป็นแนวตั้ง (ตามโครงสร้าง rawData เดิม)
+        const parsedData = [];
+        const getVal = (rowIdx, colIdx) => {
+          const cell = rows[rowIdx]?.c[colIdx];
+          return cell && cell.v !== null ? Number(cell.v) : 0;
+        };
+
+        // วนลูปอ่านข้อมูลทีละปีงบประมาณ (2569 และ 2570)
+        const fyConfigs = [
+          { fy: '2569', startRow: 0 }, // แถวที่ 2 ในชีต (index 0 ใน rows)
+          { fy: '2570', startRow: 13 } // แถวที่ 15 ในชีต (index 13 ใน rows)
+        ];
+
+        fyConfigs.forEach(cfg => {
+          const r = cfg.startRow;
+          monthCols.forEach(m => {
+            const total = getVal(r, m.index);
+            // ดึงเฉพาะเดือนที่มีการกรอกข้อมูลยอดผู้ป่วยแล้ว (มากกว่า 0)
+            if (total > 0) {
+              // ปรับชื่อเดือนให้ตรงกับปีงบประมาณ 2570 (เช่น ต.ค.68 -> ต.ค. 69)
+              let displayMonth = m.name.replace(/([ก-ฮ]+\.)(\d+)/, '$1 $2');
+              if (cfg.fy === '2570') {
+                displayMonth = displayMonth.replace('68', '69').replace('69', '70');
+              }
+
+              parsedData.push({
+                fy: cfg.fy,
+                month: displayMonth,
+                total: total,
+                oldP: getVal(r + 1, m.index),
+                newP: getVal(r + 2, m.index),
+                t1: getVal(r + 4, m.index),
+                t2: getVal(r + 5, m.index),
+                t3: getVal(r + 6, m.index),
+                t4: getVal(r + 7, m.index),
+                bedDays: getVal(r + 8, m.index),
+                occ: getVal(r + 9, m.index),
+                discharged: getVal(r + 10, m.index),
+                deaths: getVal(r + 11, m.index),
+                deathRate: getVal(r + 12, m.index)
+              });
+            }
+          });
+        });
+
+        rawData = parsedData;
+        updateDashboard(); // สั่งอัปเดตกราฟและตัวเลขทันที
+      } catch (error) {
+        console.error('ดึงข้อมูลไม่สำเร็จ:', error);
+        alert('ไม่สามารถดึงข้อมูลจาก Google Sheets ได้ กรุณาตรวจสอบสิทธิ์การแชร์ไฟล์เป็น "ทุกคนที่มีลิงก์"');
+      }
+    }
+
+    // สั่งโหลดข้อมูลทันทีที่เปิดหน้าเว็บ และตั้งเวลาอัปเดตอัตโนมัติทุกๆ 30 วินาที
+    window.addEventListener('DOMContentLoaded', () => {
+      loadGoogleSheetData();
+      setInterval(loadGoogleSheetData, 30000);
+    });
 
     let currentFilter = 'all';
     let typeChartMode = 'doughnut';
