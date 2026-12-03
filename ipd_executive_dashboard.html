@@ -255,94 +255,90 @@
   </main>
 
   <script>
-    const SHEET_ID = '11a3EVd4R2WAPlVaKhRvZLCngBt44DDsJOVmJ1lc6JnA';
-    const SHEET_NAME = 'All_Summary';
+    const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRzwNhBF4Lh509_xJyMd7uo_BLH66fwI-dYK6_Vrhl4O_xypChU6yU32EzbYgEHDVw2ijNaLTRhcVub/pub?gid=874268909&single=true&output=csv';
     let rawData = [];
 
-    window.google = window.google || {};
-    google.visualization = google.visualization || {};
-    google.visualization.Query = google.visualization.Query || {};
-    google.visualization.Query.setResponse = function(json) {
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i], next = text[i + 1];
+        if (c === '"' && inQuotes && next === '"') { cell += '"'; i++; }
+        else if (c === '"') { inQuotes = !inQuotes; }
+        else if (c === ',' && !inQuotes) { row.push(cell.trim()); cell = ''; }
+        else if ((c === '\r' || c === '\n') && !inQuotes) {
+          if (c === '\r' && next === '\n') i++;
+          row.push(cell.trim());
+          if (row.some(v => v !== '')) rows.push(row);
+          row = []; cell = '';
+        } else { cell += c; }
+      }
+      if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
+      return rows;
+    }
+
+    async function loadGoogleSheetData() {
       try {
-        if (json.status === 'error') {
-          console.warn('Google Sheets Error:', json.errors);
-          return;
-        }
+        const res = await fetch(`${CSV_URL}&t=${Date.now()}`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const csvText = await res.text();
+        const grid = parseCSV(csvText);
 
-        const rows = json.table.rows;
-        const cols = json.table.cols;
-
+        // ดึงชื่อเดือนจากหัวตารางแถวแรก (ข้ามคอลัมน์ว่างและคอลัมน์ "รวม")
+        const headers = grid[0] || [];
         const monthCols = [];
-        cols.forEach((col, idx) => {
-          const label = (col.label || '').trim();
-          if (label && label !== 'ปีงบประมาณ' && label !== 'รวม' && /\d{2}/.test(label)) {
-            monthCols.push({ index: idx, name: label });
+        headers.forEach((h, idx) => {
+          if (idx >= 2 && h && h !== 'รวม') {
+            monthCols.push({ index: idx, name: h });
           }
         });
 
-        const fyStarts = [];
-        rows.forEach((row, rIdx) => {
-          const fyVal = String(row.c[0]?.v || '').trim();
-          const labelVal = String(row.c[1]?.v || '').trim();
-          if (labelVal.includes('ยอดผู้ป่วยทั้งหมด') && fyVal) {
-            fyStarts.push({ fy: fyVal, startRow: rIdx });
-          }
-        });
-
-        const getVal = (rowIdx, colIdx) => {
-          const cell = rows[rowIdx]?.c[colIdx];
-          return cell && cell.v !== null && !isNaN(Number(cell.v)) ? Number(cell.v) : 0;
+        const getNum = (rIdx, cIdx) => {
+          const val = (grid[rIdx]?.[cIdx] || '').replace(/,/g, '');
+          const n = parseFloat(val);
+          return isNaN(n) ? 0 : n;
         };
 
         const parsedData = [];
-        fyStarts.forEach(cfg => {
-          const r = cfg.startRow;
-          monthCols.forEach(m => {
-            const total = getVal(r, m.index);
-            if (total > 0) {
-              let displayMonth = m.name.replace(/([ก-ฮ]+\.?)(\d+)/, '$1 $2');
-              if (cfg.fy === '2570') {
-                displayMonth = displayMonth.replace('68', '69').replace('69', '70');
+        for (let r = 1; r < grid.length; r++) {
+          const fy = grid[r][0] || '';
+          const label = grid[r][1] || '';
+          if (label.includes('ยอดผู้ป่วยทั้งหมด') && fy) {
+            monthCols.forEach(m => {
+              const total = getNum(r, m.index);
+              if (total > 0) {
+                let displayMonth = m.name.replace(/([ก-ฮ]+\.?)(\d+)/, '$1 $2');
+                if (fy === '2570') {
+                  displayMonth = displayMonth.replace('68', '69').replace('69', '70');
+                }
+                parsedData.push({
+                  fy: fy,
+                  month: displayMonth,
+                  total: total,
+                  oldP: getNum(r + 1, m.index),
+                  newP: getNum(r + 2, m.index),
+                  t1: getNum(r + 4, m.index),
+                  t2: getNum(r + 5, m.index),
+                  t3: getNum(r + 6, m.index),
+                  t4: getNum(r + 7, m.index),
+                  bedDays: getNum(r + 8, m.index),
+                  occ: getNum(r + 9, m.index),
+                  discharged: getNum(r + 10, m.index),
+                  deaths: getNum(r + 11, m.index),
+                  deathRate: getNum(r + 12, m.index)
+                });
               }
-
-              parsedData.push({
-                fy: cfg.fy,
-                month: displayMonth,
-                total: total,
-                oldP: getVal(r + 1, m.index),
-                newP: getVal(r + 2, m.index),
-                t1: getVal(r + 4, m.index),
-                t2: getVal(r + 5, m.index),
-                t3: getVal(r + 6, m.index),
-                t4: getVal(r + 7, m.index),
-                bedDays: getVal(r + 8, m.index),
-                occ: getVal(r + 9, m.index),
-                discharged: getVal(r + 10, m.index),
-                deaths: getVal(r + 11, m.index),
-                deathRate: getVal(r + 12, m.index)
-              });
-            }
-          });
-        });
+            });
+          }
+        }
 
         if (parsedData.length > 0) {
           rawData = parsedData;
           updateDashboard();
         }
       } catch (err) {
-        console.warn('กำลังรอข้อมูลที่สมบูรณ์:', err.message);
+        console.warn('รอเชื่อมต่อข้อมูล:', err);
       }
-    };
-
-    function loadGoogleSheetData() {
-      const oldScript = document.getElementById('gsheet-jsonp');
-      if (oldScript) oldScript.remove();
-
-      const script = document.createElement('script');
-      script.id = 'gsheet-jsonp';
-      script.src = `https://google.com{SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(SHEET_NAME)}&t=${Date.now()}`;
-      script.onerror = () => console.warn('กำลังเชื่อมต่อ Google Sheets ใหม่...');
-      document.body.appendChild(script);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
