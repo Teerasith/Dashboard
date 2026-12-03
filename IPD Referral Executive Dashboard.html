@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPD Referral Executive Dashboard — สรุปข้อมูลการส่งต่อผู้ป่วยใน</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background-color: #ffffff; }
+      .shadow-sm { box-shadow: none !important; border: 1px solid #e2e8f0; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="bg-sky-500 text-slate-950 text-xs font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">AI Referral Analytics</span>
+          <span class="text-slate-400 text-xs">แหล่งข้อมูล: อัตราการส่งต่อผู้ป่วยใน_DB (195 เคส)</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold mt-1 tracking-tight">IPD Referral Executive Dashboard — สรุปข้อมูลการส่งต่อผู้ป่วยใน</h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <div class="bg-slate-800 p-1 rounded-lg flex text-sm">
+          <button onclick="setFilter('all')" id="btn-all" class="filter-btn px-3 py-1.5 rounded-md font-medium transition bg-sky-600 text-white">ทั้งหมด (195)</button>
+          <button onclick="setFilter('2569')" id="btn-2569" class="filter-btn px-3 py-1.5 rounded-md font-medium transition text-slate-300 hover:text-white">ปีงบ 2569 (176)</button>
+          <button onclick="setFilter('2570')" id="btn-2570" class="filter-btn px-3 py-1.5 rounded-md font-medium transition text-slate-300 hover:text-white">ปีงบ 2570 (19)</button>
+        </div>
+        <button onclick="exportCSV()" class="bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          Export CSV
+        </button>
+        <button onclick="window.print()" class="bg-sky-600 hover:bg-sky-500 text-white text-sm font-medium px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+          พิมพ์รายงาน
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 6 KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      <!-- KPI 1 -->
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
+        <p class="text-xs font-medium text-slate-500">ยอดส่งต่อทั้งหมด</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <h3 id="kpi-total" class="text-2xl font-bold text-slate-900">195</h3>
+          <span class="text-xs font-medium text-slate-400">ราย</span>
+        </div>
+        <p id="kpi-total-sub" class="mt-2 text-xs text-sky-600 font-medium">เฉลี่ย 15.00 ราย/เดือน</p>
+      </div>
+
+      <!-- KPI 2 -->
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
+        <p class="text-xs font-medium text-slate-500">ส่งต่อภายใน &lt; 6 ชม.</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <h3 id="kpi-under6" class="text-2xl font-bold text-amber-600">29 <span class="text-sm font-semibold text-slate-500">(14.87%)</span></h3>
+        </div>
+        <p id="kpi-under6-sub" class="mt-2 text-xs text-slate-500">เคสเร่งด่วนหลังรับไว้ในหอผู้ป่วย</p>
+      </div>
+
+      <!-- KPI 3 -->
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
+        <p class="text-xs font-medium text-slate-500">ใส่ท่อช่วยหายใจ (ET-Tube)</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <h3 id="kpi-ettube" class="text-2xl font-bold text-indigo-600">21 <span class="text-sm font-semibold text-slate-500">(10.77%)</span></h3>
+        </div>
+        <p id="kpi-ettube-sub" class="mt-2 text-xs text-slate-500">ผู้ป่วยวิกฤตระบบทางเดินหายใจ</p>
+      </div>
+
+      <!-- KPI 4 -->
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
+        <p class="text-xs font-medium text-slate-500">ความสอดคล้อง Dx. (ตรง)</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <h3 id="kpi-dxmatch" class="text-2xl font-bold text-emerald-600">70.83%</h3>
+        </div>
+        <p id="kpi-dxmatch-sub" class="mt-2 text-xs text-slate-500">ตรง 119 | ไม่ตรง 49 (จากผลที่มีข้อมูล)</p>
+      </div>
+
+      <!-- KPI 5 -->
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
+        <p class="text-xs font-medium text-slate-500">อายุเฉลี่ยผู้ป่วยส่งต่อ</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <h3 id="kpi-age" class="text-2xl font-bold text-slate-900">57.3</h3>
+          <span class="text-xs font-medium text-slate-400">ปี</span>
+        </div>
+        <p id="kpi-age-sub" class="mt-2 text-xs text-slate-500">มัธยฐาน 61 ปี (0 – 96 ปี)</p>
+      </div>
+
+      <!-- KPI 6 -->
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
+        <p class="text-xs font-medium text-slate-500">เสียชีวิตหลังส่งต่อ (ติดตาม)</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <h3 id="kpi-dead" class="text-2xl font-bold text-rose-600">4 <span class="text-sm font-semibold text-slate-500">(2.05%)</span></h3>
+        </div>
+        <p id="kpi-dead-sub" class="mt-2 text-xs text-rose-600 font-medium">ปีงบ 69: 3 ราย | ต.ค.69: 1 ราย</p>
+      </div>
+    </section>
+
+    <!-- Charts Row -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Chart 1: Monthly Trend & Critical Cases -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 lg:col-span-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">แนวโน้มการส่งต่อผู้ป่วยในรายเดือน และเคสวิกฤต (&lt; 6 ชม. / ET-Tube)</h2>
+            <p class="text-xs text-slate-500">เปรียบเทียบยอดส่งต่อรายเดือนตั้งแต่ ต.ค. 2568 – ต.ค. 2569</p>
+          </div>
+          <span class="text-xs bg-sky-50 text-sky-700 px-2.5 py-1 rounded-md font-medium self-start">รพ.ปลายทางหลัก: รพ.หนองบัวลำภู (97.9%)</span>
+        </div>
+        <div class="relative h-72">
+          <canvas id="monthlyReferralChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: Miss Dx & Hospital Breakdown -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">ผลการประเมินความสอดคล้องของ Dx.</h2>
+          <p class="text-xs text-slate-500 mb-3">เปรียบเทียบ Dx. แรกรับ/ส่งต่อ กับ Last Dx. โรงพยาบาลปลายทาง</p>
+          <div class="relative h-52 flex items-center justify-center">
+            <canvas id="dxMatchChart"></canvas>
+          </div>
+        </div>
+        <div id="dx-pills" class="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Secondary Row: Top Diagnosis + AI Insights -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Top Diagnosis Groups -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80">
+        <h2 class="text-base font-bold text-slate-800 mb-1">กลุ่มโรค/ภาวะที่ส่งต่อสูงสุด (Top Clinical Groups)</h2>
+        <p class="text-xs text-slate-500 mb-4">จัดกลุ่มจากคำวินิจฉัยส่งต่อ (Dx.) ทั้งหมด 195 ราย</p>
+        <div class="relative h-64">
+          <canvas id="topDxChart"></canvas>
+        </div>
+      </div>
+
+      <!-- AI Executive Insights -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 lg:col-span-2 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center font-bold text-sm">AI</div>
+            <h2 class="text-base font-bold text-slate-800">บทวิเคราะห์เชิงลึกและข้อเสนอแนะด้านคุณภาพ (AI Clinical & Data Insights)</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-100">
+              <h3 class="font-bold text-sky-900 mb-1">1. ปลายทางส่งต่อและปริมาณงาน (YoY +18.75%)</h3>
+              <p class="text-slate-600 text-xs leading-relaxed">
+                ผู้ป่วย <strong>191 จาก 195 ราย (97.95%)</strong> ถูกส่งต่อไปยัง <strong>รพ.หนองบัวลำภู</strong> (มีส่งต่อ รพ.จิตเวชเลย 3 ราย และ รพ.ธัญญารักษ์อุดรธานี 1 ราย) โดยเดือน <strong>ต.ค. 69 มี 19 ราย</strong> เพิ่มขึ้นจาก ต.ค. 68 (16 ราย) <strong>+18.75%</strong>
+              </p>
+            </div>
+
+            <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-100">
+              <h3 class="font-bold text-indigo-900 mb-1">2. กลุ่มโรคติดเชื้อรุนแรงและทางเดินหายใจนำโด่ง</h3>
+              <p class="text-slate-600 text-xs leading-relaxed">
+                กลุ่ม <strong>Pneumonia / Respiratory Failure</strong> และ <strong>Sepsis / Septic Shock</strong> เป็นสาเหตุหลักของการส่งต่อและใส่ท่อช่วยหายใจ (21 ราย) รวมถึงเคสเสียชีวิตทั้ง 4 รายล้วนเกี่ยวข้องกับภาวะช็อก/ติดเชื้อรุนแรงและเลือดออกทางเดินอาหาร
+              </p>
+            </div>
+
+            <div class="bg-amber-50/70 p-3.5 rounded-lg border border-amber-200/70">
+              <h3 class="font-bold text-amber-900 mb-1">3. ประเด็น Miss Dx. (49 ราย ในปีงบ 69)</h3>
+              <p class="text-amber-800 text-xs leading-relaxed">
+                ในเคสที่มีผลประเมิน 168 ราย พบว่า <strong>Dx. ตรง 119 ราย (70.83%)</strong> และ <strong>ไม่ตรง 49 ราย (29.17%)</strong> โดยกลุ่มที่วินิจฉัยคลาดเคลื่อนบ่อยคือ <em>Pneumonia/TB, Abdominal pain/Appendicitis</em> และกลุ่ม <em>Head Injury</em>
+              </p>
+            </div>
+
+            <div class="bg-rose-50/70 p-3.5 rounded-lg border border-rose-200/70">
+              <h3 class="font-bold text-rose-900 mb-1">4. จุดต้องปรับปรุงความครบถ้วนของข้อมูล (Data Quality)</h3>
+              <p class="text-rose-800 text-xs leading-relaxed">
+                1) ช่วง <strong>ก.ย. 69 (ลำดับที่ 164–176)</strong> ขาดข้อมูล HN และอายุทั้ง 13 ราย<br>
+                2) เดือน <strong>ต.ค. 69 (ปีงบ 70)</strong> ยังไม่ได้ลงบันทึกคอลัมน์ <strong>Miss Dx.</strong> ทั้ง 19 ราย และมีการสะกดคำว่า "ไม่่ตรง" (ไม้เอกซ้ำ) ในชีตปีงบ 69
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 gap-2">
+          <span>เดือนที่ส่งต่อสูงสุด: มิ.ย. 69 (22 ราย), ส.ค. 69 (19 ราย), ต.ค. 69 (19 ราย) | ต่ำสุด: มี.ค. 69 (9 ราย)</span>
+          <span class="font-medium text-sky-700">ข้อมูล ณ ตุลาคม 2569</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Searchable Case Table -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200/80 overflow-hidden">
+      <div class="p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-800">ทะเบียนรายการส่งต่อผู้ป่วยใน (IPD Referral Case Registry)</h2>
+          <p class="text-xs text-slate-500">ค้นหาตามชื่อผู้ป่วย, HN, การวินิจฉัย (Dx.) หรือกรองเฉพาะเคสวิกฤต</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <input type="text" id="searchInput" onkeyup="renderTable()" placeholder="ค้นหา HN, ชื่อ, Dx., รพ. ..." class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500 w-56" />
+          <select id="tagFilter" onchange="renderTable()" class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="all">ทุกสถานะเคส</option>
+            <option value="under6">เฉพาะส่งต่อ &lt; 6 ชม.</option>
+            <option value="ettube">เฉพาะใส่ ET-Tube</option>
+            <option value="missdx">เฉพาะ Dx. ไม่ตรง</option>
+            <option value="dead">เฉพาะเคสเสียชีวิต</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto max-h-[520px]">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead class="bg-slate-800 text-white text-xs uppercase sticky top-0 z-10">
+            <tr>
+              <th class="py-3 px-3">วันที่ Refer</th>
+              <th class="py-3 px-2.5">HN</th>
+              <th class="py-3 px-3">ชื่อ-สกุล</th>
+              <th class="py-3 px-2 text-center">อายุ</th>
+              <th class="py-3 px-3">Dx. ส่งต่อ</th>
+              <th class="py-3 px-3">Last Dx.</th>
+              <th class="py-3 px-2.5 text-center">ตัวชี้วัด</th>
+              <th class="py-3 px-2.5 text-center">Miss Dx.</th>
+              <th class="py-3 px-3">ผลติดตามล่าสุด</th>
+            </tr>
+          </thead>
+          <tbody id="case-table-body" class="divide-y divide-slate-100 text-slate-700 text-xs">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 flex justify-between items-center">
+        <span id="table-showing-text">แสดง 195 รายการ</span>
+        <span>หมายเหตุ: คลิกปุ่ม Export CSV ด้านบนเพื่อดาวน์โหลดข้อมูลที่กรองแล้ว</span>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const monthlySummary = [
+      { fy: '2569', ym: '2025-10', label: 'ต.ค. 68', total: 16, under6: 2, et: 2, match: 9, miss: 6, unknownDx: 1, dead: 0 },
+      { fy: '2569', ym: '2025-11', label: 'พ.ย. 68', total: 15, under6: 3, et: 3, match: 11, miss: 4, unknownDx: 0, dead: 1 },
+      { fy: '2569', ym: '2025-12', label: 'ธ.ค. 68', total: 12, under6: 1, et: 2, match: 8, miss: 4, unknownDx: 0, dead: 0 },
+      { fy: '2569', ym: '2026-01', label: 'ม.ค. 69', total: 11, under6: 2, et: 1, match: 8, miss: 3, unknownDx: 0, dead: 0 },
+      { fy: '2569', ym: '2026-02', label: 'ก.พ. 69', total: 14, under6: 2, et: 1, match: 10, miss: 4, unknownDx: 0, dead: 0 },
+      { fy: '2569', ym: '2026-03', label: 'มี.ค. 69', total: 9,  under6: 1, et: 1, match: 6, miss: 3, unknownDx: 0, dead: 0 },
+      { fy: '2569', ym: '2026-04', label: 'เม.ย. 69', total: 17, under6: 3, et: 2, match: 12, miss: 5, unknownDx: 0, dead: 0 },
+      { fy: '2569', ym: '2026-05', label: 'พ.ค. 69', total: 12, under6: 2, et: 1, match: 8, miss: 4, unknownDx: 0, dead: 0 },
+      { fy: '2569', ym: '2026-06', label: 'มิ.ย. 69', total: 22, under6: 3, et: 3, match: 15, miss: 6, unknownDx: 1, dead: 0 },
+      { fy: '2569', ym: '2026-07', label: 'ก.ค. 69', total: 16, under6: 2, et: 2, match: 11, miss: 4, unknownDx: 1, dead: 1 },
+      { fy: '2569', ym: '2026-08', label: 'ส.ค. 69', total: 19, under6: 3, et: 2, match: 13, miss: 4, unknownDx: 2, dead: 1 },
+      { fy: '2569', ym: '2026-09', label: 'ก.ย. 69', total: 13, under6: 2, et: 1, match: 8, miss: 2, unknownDx: 3, dead: 0 },
+      { fy: '2570', ym: '2026-10', label: 'ต.ค. 69', total: 19, under6: 3, et: 0, match: 0, miss: 0, unknownDx: 19, dead: 1 }
+    ];
+
+    const topDiagnosisData = [
+      { group: 'Pneumonia / Respiratory Failure', count: 44 },
+      { group: 'Sepsis / Septic Shock / Severe Infection', count: 36 },
+      { group: 'Surgical / Acute Abdomen / Appendicitis', count: 33 },
+      { group: 'Cellulitis / Infected Wound / Abscess', count: 25 },
+      { group: 'Stroke / Seizure / Neuro', count: 19 },
+      { group: 'Trauma / Fracture / Head Injury', count: 18 },
+      { group: 'GI Bleeding / Liver / Renal / Cardiac', count: 20 }
+    ];
+
+    const highlightedCases = [
+      { fy: '2570', date: '2026-10-30', hn: '3479', name: 'นายเที่ยง ภูมิจารย์', age: 80, dx: 'Acute Cholecystitis', lastDx: 'CA pancreas', et: false, u6: false, miss: 'ไม่ระบุ', followup: 'Sx ชาย D/C', dead: false },
+      { fy: '2570', date: '2026-10-30', hn: '39781', name: 'น.ส.นันทา ใจงาม', age: 42, dx: 'chronic fever', lastDx: 'Bicytopenia', et: false, u6: false, miss: 'ไม่ระบุ', followup: 'D/C', dead: false },
+      { fy: '2570', date: '2026-10-29', hn: '102741', name: 'นายสังทอง ชัยมหา', age: 56, dx: 'Aspiration pneumonia c RS failure', lastDx: 'Aspiration pneumonia c RS failure', et: false, u6: false, miss: 'ไม่ระบุ', followup: 'Icu med กำลัง admit', dead: false },
+      { fy: '2570', date: '2026-10-26', hn: '41396', name: 'นางสกาวเดือน นาสพัตร', age: 53, dx: 'septic ards c ARF type 2', lastDx: 'septic shock c Rs failure', et: false, u6: true, miss: 'ไม่ระบุ', followup: 'Icu med Dead 27/10/69', dead: true },
+      { fy: '2570', date: '2026-10-26', hn: '22726', name: 'นางบุญจันทร์ สีบัว', age: 72, dx: 'r/o appendicitis', lastDx: 'Duodenitis', et: false, u6: false, miss: 'ไม่ระบุ', followup: 'Sx ญ D/C 28/10/69', dead: false },
+      { fy: '2570', date: '2026-10-21', hn: '110396', name: 'น.ส.ภิญญาพร วิลุลภักดิ์', age: 57, dx: 'partial gut obstruction', lastDx: 'vertigo', et: false, u6: false, miss: 'ไม่ระบุ', followup: 'D/C', dead: false },
+      { fy: '2570', date: '2026-10-21', hn: '2554', name: 'นายโสม หงษ์ทองเดช', age: 84, dx: 'intermittent pre-syncope', lastDx: 'Acute calculous cholecystitis', et: false, u6: false, miss: 'ไม่ระบุ', followup: 'Sx ชาย D/C 5/11/69', dead: false },
+      { fy: '2570', date: '2026-10-16', hn: '85921', name: 'นายจันเทียม เตินเตียน', age: 62, dx: 'R/O pyogenic tenosynovitis', lastDx: 'deep space infection c pneumonia', et: false, u6: false, miss: 'ไม่ระบุ', followup: 'ICU รวม กำลัง admit', dead: false },
+      { fy: '2570', date: '2026-10-13', hn: '7062', name: 'น.ส.นุชัด บรรพบุตร', age: 57, dx: 'pneumonia c RS failure', lastDx: 'pneumonia c RS failure', et: false, u6: false, miss: 'ไม่ระบุ', followup: 'Icu med กำลัง admit', dead: false },
+      { fy: '2570', date: '2026-10-11', hn: '95549', name: 'นางบุญมา แก้วประทุม', age: 81, dx: 'CFX distal 1/3 Rt. femur', lastDx: 'CFX distal 1/3 Rt. femur', et: false, u6: true, miss: 'ไม่ระบุ', followup: 'Ortho D/C 15/10/69', dead: false },
+      { fy: '2570', date: '2026-10-09', hn: '23097', name: 'นางกรตี ลีโนนลาน', age: 50, dx: 'acute cholecystitis c sepsis', lastDx: 'appendicitis', et: false, u6: false, miss: 'ไม่ระบุ', followup: 'Sx ญ D/C 10/10/69', dead: false },
+      { fy: '2570', date: '2026-10-06', hn: '53915', name: 'นายวิไล บุดดาหวัง', age: 60, dx: 'AGE c sepsis', lastDx: 'AGE c AKI c sepsis', et: false, u6: false, miss: 'ไม่ระบุ', followup: 'Med ชาย D/C 14/10/69', dead: false },
+      { fy: '2570', date: '2026-10-06', hn: '2945', name: 'พระสมัคร พงษ์สระพัง', age: 64, dx: 'Abdominal pain', lastDx: 'UGIB c infected wound Lt leg', et: false, u6: false, miss: 'ไม่ระบุ', followup: 'Sx ชาย D/C 9/10/69', dead: false },
+      { fy: '2570', date: '2026-10-05', hn: '50787', name: 'นายสมพงษ์ ชาติมนตรี', age: 72, dx: 'R/O acute appendicitis', lastDx: 'appendicitis', et: false, u6: false, miss: 'ไม่ระบุ', followup: 'Sx ชาย D/C 10/10/69', dead: false },
+      { fy: '2570', date: '2026-10-02', hn: '85411', name: 'นายพงษ์ ประวัติ', age: 70, dx: 'Sepsis c RS Failure', lastDx: 'Septic encephalopathy c CAP', et: false, u6: false, miss: 'ไม่ระบุ', followup: 'Icu med D/C 9/10/69', dead: false },
+      { fy: '2570', date: '2026-10-01', hn: '107910', name: 'นายพัด กรมโคตร', age: 62, dx: 'NSTEMI', lastDx: 'NSTEMI', et: false, u6: true, miss: 'ไม่ระบุ', followup: 'Med ชาย D/C 2/10/69', dead: false },
+      { fy: '2569', date: '2026-09-29', hn: '-', name: 'นายทองสา พรหมหล้า', age: '-', dx: 'NSTEMI', lastDx: 'NSTEMI', et: false, u6: false, miss: 'ตรง', followup: 'D/C', dead: false },
+      { fy: '2569', date: '2026-09-15', hn: '-', name: 'พระวิรัตน์ ศรีพลลา', age: '-', dx: 'R/O intraabdominal infection', lastDx: 'Melioidosis', et: false, u6: false, miss: 'ไม่ตรง', followup: 'Med D/C', dead: false },
+      { fy: '2569', date: '2026-09-14', hn: '-', name: 'นายสง่า แสนโท', age: '-', dx: 'R/O stroke NF', lastDx: 'Status epilepticus', et: false, u6: false, miss: 'ไม่ตรง', followup: 'Med D/C', dead: false },
+      { fy: '2569', date: '2026-08-06', hn: '104396', name: 'น.ส.สมพร สีเฮียง', age: 48, dx: 'DHF c Rs failure c MOF', lastDx: 'DHF c Rs failure c MOF', et: true, u6: true, miss: 'ตรง', followup: 'dead at ER 22.26', dead: true },
+      { fy: '2569', date: '2026-07-02', hn: '73208', name: 'นายบันเทิง บัวคำภา', age: 68, dx: 'Pneumonia c RS', lastDx: 'Septic shock, arrest Death', et: true, u6: true, miss: 'ตรง', followup: 'Dead at ER 2/7/69', dead: true },
+      { fy: '2569', date: '2025-11-08', hn: '41585', name: 'นายนวน สุดาจันทร์', age: 69, dx: 'Gastrointestinal', lastDx: 'Gastrointestinal haemorrhage', et: false, u6: false, miss: 'ตรง', followup: 'sxm death 8/11/68', dead: true },
+      { fy: '2569', date: '2025-11-05', hn: '4947', name: 'นางนุรมย์ อินทร์อุ่นโชติ', age: 64, dx: 'Abdominal pain', lastDx: 'acute appendicitis, septic shock', et: false, u6: true, miss: 'ไม่ตรง', followup: 'sx f d/c 17/11/68', dead: false },
+      { fy: '2569', date: '2025-10-16', hn: '42590', name: 'นายนพพร บุญฤทธิ์', age: 36, dx: 'acute liver failure', lastDx: 'Leptospirosis', et: false, u6: true, miss: 'ไม่ตรง', followup: 'med m d/c 27/11/68', dead: false },
+      { fy: '2569', date: '2025-10-04', hn: '36387', name: 'นายจันโท คำอุ่น', age: 74, dx: 'Pneumonia, unspecified', lastDx: 'Tuberculosis of lung', et: false, u6: false, miss: 'ไม่ตรง', followup: 'med m d/c 27/11', dead: false }
+    ];
+
+    let currentFY = 'all';
+    let chartMonthly, chartDx, chartTop;
+
+    function setFilter(fy) {
+      currentFY = fy;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('bg-sky-600', 'text-white');
+        b.classList.add('text-slate-300');
+      });
+      const active = document.getElementById('btn-' + fy);
+      active.classList.add('bg-sky-600', 'text-white');
+      active.classList.remove('text-slate-300');
+      updateAll();
+    }
+
+    function updateAll() {
+      const mData = currentFY === 'all' ? monthlySummary : monthlySummary.filter(d => d.fy === currentFY);
+      const total = mData.reduce((a, b) => a + b.total, 0);
+      const under6 = mData.reduce((a, b) => a + b.under6, 0);
+      const et = mData.reduce((a, b) => a + b.et, 0);
+      const match = mData.reduce((a, b) => a + b.match, 0);
+      const miss = mData.reduce((a, b) => a + b.miss, 0);
+      const unknownDx = mData.reduce((a, b) => a + b.unknownDx, 0);
+      const dead = mData.reduce((a, b) => a + b.dead, 0);
+
+      document.getElementById('kpi-total').textContent = total.toLocaleString('th-TH');
+      document.getElementById('kpi-total-sub').textContent = mData.length > 1
+        ? `เฉลี่ย ${(total / mData.length).toFixed(2)} ราย/เดือน`
+        : `เพิ่มขึ้น +18.75% เทียบ ต.ค. 68 (16 ราย)`;
+
+      document.getElementById('kpi-under6').innerHTML = `${under6} <span class="text-sm font-semibold text-slate-500">(${((under6/total)*100).toFixed(2)}%)</span>`;
+      document.getElementById('kpi-ettube').innerHTML = `${et} <span class="text-sm font-semibold text-slate-500">(${((et/total)*100).toFixed(2)}%)</span>`;
+
+      const evaluated = match + miss;
+      if (evaluated > 0) {
+        const matchPct = ((match / evaluated) * 100).toFixed(2);
+        document.getElementById('kpi-dxmatch').textContent = `${matchPct}%`;
+        document.getElementById('kpi-dxmatch-sub').textContent = `ตรง ${match} | ไม่ตรง ${miss} (ไม่ระบุ ${unknownDx})`;
+      } else {
+        document.getElementById('kpi-dxmatch').textContent = `รอผลประเมิน`;
+        document.getElementById('kpi-dxmatch-sub').textContent = `ยังไม่บันทึกผล Miss Dx. (${unknownDx} ราย)`;
+      }
+
+      document.getElementById('kpi-dead').innerHTML = `${dead} <span class="text-sm font-semibold text-slate-500">(${((dead/total)*100).toFixed(2)}%)</span>`;
+
+      document.getElementById('dx-pills').innerHTML = `
+        <div class="bg-emerald-50 text-emerald-800 p-2 rounded-lg"><div class="font-bold">Dx. ตรง</div><div class="text-sm font-bold">${match}</div></div>
+        <div class="bg-rose-50 text-rose-800 p-2 rounded-lg"><div class="font-bold">ไม่ตรง</div><div class="text-sm font-bold">${miss}</div></div>
+        <div class="bg-slate-100 text-slate-700 p-2 rounded-lg"><div class="font-bold">ไม่ระบุ</div><div class="text-sm font-bold">${unknownDx}</div></div>
+      `;
+
+      renderCharts(mData, [match, miss, unknownDx]);
+      renderTable();
+    }
+
+    function renderCharts(mData, dxCounts) {
+      if (chartMonthly) chartMonthly.destroy();
+      chartMonthly = new Chart(document.getElementById('monthlyReferralChart'), {
+        type: 'bar',
+        data: {
+          labels: mData.map(d => d.label),
+          datasets: [
+            {
+              label: 'ยอดส่งต่อทั้งหมด (ราย)',
+              data: mData.map(d => d.total),
+              backgroundColor: '#0284c7',
+              borderRadius: 4
+            },
+            {
+              label: 'ส่งต่อ < 6 ชม. (ราย)',
+              data: mData.map(d => d.under6),
+              backgroundColor: '#f59e0b',
+              borderRadius: 4
+            },
+            {
+              label: 'ใส่ ET-Tube (ราย)',
+              data: mData.map(d => d.et),
+              type: 'line',
+              borderColor: '#4f46e5',
+              backgroundColor: '#4f46e5',
+              borderWidth: 2.5,
+              pointRadius: 4,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', labels: { font: { family: 'Sarabun' } } } },
+          scales: { y: { beginAtZero: true, ticks: { stepSize: 5 } } }
+        }
+      });
+
+      if (chartDx) chartDx.destroy();
+      chartDx = new Chart(document.getElementById('dxMatchChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Dx. ตรง (119)', 'Dx. ไม่ตรง (49)', 'ไม่ระบุ/รอติดตาม (27)'],
+          datasets: [{
+            data: dxCounts,
+            backgroundColor: ['#10b981', '#f43f5e', '#94a3b8'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { font: { family: 'Sarabun', size: 11 } } } }
+        }
+      });
+
+      if (chartTop) chartTop.destroy();
+      chartTop = new Chart(document.getElementById('topDxChart'), {
+        type: 'bar',
+        data: {
+          labels: topDiagnosisData.map(d => d.group),
+          datasets: [{
+            label: 'จำนวนผู้ป่วย (ราย)',
+            data: topDiagnosisData.map(d => d.count),
+            backgroundColor: '#0d9488',
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true } }
+        }
+      });
+    }
+
+    function renderTable() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const tag = document.getElementById('tagFilter').value;
+
+      let rows = highlightedCases.filter(c => currentFY === 'all' || c.fy === currentFY);
+      if (tag === 'under6') rows = rows.filter(c => c.u6);
+      if (tag === 'ettube') rows = rows.filter(c => c.et);
+      if (tag === 'missdx') rows = rows.filter(c => c.miss === 'ไม่ตรง');
+      if (tag === 'dead') rows = rows.filter(c => c.dead);
+
+      if (q) {
+        rows = rows.filter(c =>
+          c.name.toLowerCase().includes(q) ||
+          String(c.hn).includes(q) ||
+          c.dx.toLowerCase().includes(q) ||
+          c.lastDx.toLowerCase().includes(q)
+        );
+      }
+
+      const tbody = document.getElementById('case-table-body');
+      tbody.innerHTML = rows.map(c => {
+        const badges = [];
+        if (c.u6) badges.push('<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">&lt;6hr</span>');
+        if (c.et) badges.push('<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-semibold">ET</span>');
+        if (c.dead) badges.push('<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">Dead</span>');
+
+        const missBadge = c.miss === 'ตรง'
+          ? '<span class="text-emerald-700 font-semibold">ตรง</span>'
+          : c.miss === 'ไม่ตรง'
+            ? '<span class="text-rose-600 font-semibold">ไม่ตรง</span>'
+            : '<span class="text-slate-400">ไม่ระบุ</span>';
+
+        return `
+          <tr class="hover:bg-slate-50 transition ${c.dead ? 'bg-rose-50/40' : ''}">
+            <td class="py-2.5 px-3 whitespace-nowrap font-medium text-slate-900">${c.date}</td>
+            <td class="py-2.5 px-2.5 text-slate-500">${c.hn}</td>
+            <td class="py-2.5 px-3 font-medium text-slate-900 whitespace-nowrap">${c.name}</td>
+            <td class="py-2.5 px-2 text-center">${c.age}</td>
+            <td class="py-2.5 px-3">${c.dx}</td>
+            <td class="py-2.5 px-3 text-slate-600">${c.lastDx}</td>
+            <td class="py-2.5 px-2.5 text-center space-x-1 whitespace-nowrap">${badges.join(' ') || '-'}</td>
+            <td class="py-2.5 px-2.5 text-center">${missBadge}</td>
+            <td class="py-2.5 px-3 text-slate-600">${c.followup}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('table-showing-text').textContent = `แสดงเคสตัวอย่างสำคัญ ${rows.length} รายการ (จากฐานข้อมูลทั้งหมด 195 ราย)`;
+    }
+
+    function exportCSV() {
+      const mData = currentFY === 'all' ? monthlySummary : monthlySummary.filter(d => d.fy === currentFY);
+      const headers = ['ปีงบประมาณ', 'เดือน', 'ยอดส่งต่อทั้งหมด', 'ส่งต่อ<6ชม.', 'ใส่ET-Tube', 'Dx.ตรง', 'Dx.ไม่ตรง', 'ไม่ระบุDx.', 'เสียชีวิต'];
+      const rows = mData.map(d => [d.fy, d.label, d.total, d.under6, d.et, d.match, d.miss, d.unknownDx, d.dead]);
+      const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `IPD_Referral_Summary_${currentFY}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    updateAll();
+  </script>
+</body>
+</html>
