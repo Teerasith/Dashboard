@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IPD Patient Satisfaction Dashboard | ตึกผู้ป่วยใน</title>
+  <title>Dashboard ความพึงพอใจผู้รับบริการ (ตึกผู้ป่วยใน)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
   <style>
     body {
       font-family: 'Noto Sans Thai', sans-serif;
-      background-color: #f8fafc;
+      background-color: #f4f8fc;
       color: #1e293b;
     }
     .kpi-card {
@@ -27,47 +27,65 @@
     }
     .kpi-card.active {
       border-color: #0284c7;
-      background-color: #f0f9ff;
-      box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.18);
+      background-color: #ffffff;
+      box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.16);
     }
     .chart-box {
       position: relative;
-      height: 310px;
+      height: 300px;
       width: 100%;
+    }
+    @media print {
+      body {
+        background-color: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .kpi-card, .panel-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
     }
   </style>
 </head>
 <body class="min-h-screen pb-12">
 
   <!-- Top Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-teal-500 flex items-center justify-center text-white shadow-md">
-          <i data-lucide="heart-pulse" class="w-6 h-6"></i>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-teal-400 flex items-center justify-center text-white shadow-sm shrink-0">
+          <i data-lucide="heart-pulse" class="w-5 h-5"></i>
         </div>
         <div>
-          <h1 class="text-xl font-bold text-slate-800">Dashboard ความพึงพอใจผู้รับบริการ (ตึกผู้ป่วยใน)</h1>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-800 leading-tight">Dashboard ความพึงพอใจผู้รับบริการ (ตึกผู้ป่วยใน)</h1>
           <p class="text-xs text-slate-500">วิเคราะห์แนวโน้มรายเดือน รายข้อประเมิน 13 ด้าน และเสียงสะท้อนผู้ป่วย (N = 20 ราย/เดือน)</p>
         </div>
       </div>
 
       <!-- Controls -->
-      <div class="flex flex-wrap items-center gap-2.5">
-        <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+      <div class="flex flex-wrap items-center gap-2.5 no-print">
+        <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-2xs">
           <i data-lucide="calendar" class="w-4 h-4 text-sky-600"></i>
           <span class="text-xs font-medium text-slate-600">เลือกเดือน:</span>
-          <select id="monthSelector" class="bg-transparent text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer">
+          <select id="monthSelector" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer">
             <option value="ALL">ภาพรวมทุกเดือน (13 เดือน)</option>
           </select>
         </div>
 
-        <button onclick="openSheetModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
-          <i data-lucide="sheet" class="w-4 h-4"></i>
-          ตั้งค่า Google Sheet CSV
+        <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0d8a7a] hover:bg-[#0a7366] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          พิมพ์รายงาน
         </button>
 
-        <button onclick="syncAllConfiguredSheets()" id="syncBtn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition">
+        <button onclick="exportDashboardCSV()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#263244] hover:bg-[#1b2432] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          Export CSV
+        </button>
+
+        <button onclick="syncConfiguredCsvLinks()" id="syncBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
           <i data-lucide="refresh-cw" class="w-4 h-4"></i>
           อัปเดตข้อมูลล่าสุด
         </button>
@@ -78,89 +96,85 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
 
     <!-- Status Banner -->
-    <div id="syncStatus" class="hidden rounded-xl px-4 py-3 text-sm flex items-center justify-between"></div>
+    <div id="syncStatus" class="hidden rounded-xl px-4 py-3 text-xs font-medium flex items-center justify-between"></div>
 
-    <!-- 4 KPI Cards (Persistent Active Border Highlight) -->
+    <!-- 4 KPI Cards -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpiGrid">
-      <div class="kpi-card active bg-white rounded-2xl p-5 shadow-sm cursor-pointer" data-kpi="pct" onclick="selectKpi('pct', this)">
+      <div class="kpi-card active bg-white rounded-2xl p-5 shadow-xs cursor-pointer" data-kpi="pct" onclick="selectKpi('pct', this)">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">ความพึงพอใจรวม (ร้อยละ)</span>
-          <div class="w-9 h-9 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center">
-            <i data-lucide="percent" class="w-5 h-5"></i>
-          </div>
+          <span class="text-xs font-semibold text-slate-500">ความพึงพอใจรวม (ร้อยละ)</span>
+          <div class="w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center font-bold text-sm">%</div>
         </div>
-        <div class="mt-3 flex items-baseline gap-2">
+        <div class="mt-3 flex items-center gap-2 flex-wrap">
           <span id="kpiPctVal" class="text-3xl font-bold text-slate-800">-</span>
-          <span id="kpiPctBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">-</span>
+          <span id="kpiPctBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">-</span>
         </div>
-        <p id="kpiPctSub" class="mt-1.5 text-xs text-slate-500">เป้าหมายมาตรฐาน ≥ 85.00%</p>
+        <p id="kpiPctSub" class="mt-2 text-xs text-slate-500">ภาพรวมเฉลี่ย 13 เดือน | เป้าหมาย ≥ 85.00%</p>
       </div>
 
-      <div class="kpi-card bg-white rounded-2xl p-5 shadow-sm cursor-pointer" data-kpi="mean" onclick="selectKpi('mean', this)">
+      <div class="kpi-card bg-white rounded-2xl p-5 shadow-xs cursor-pointer" data-kpi="mean" onclick="selectKpi('mean', this)">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">คะแนนเฉลี่ย (เต็ม 5.00)</span>
-          <div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
-            <i data-lucide="star" class="w-5 h-5"></i>
+          <span class="text-xs font-semibold text-slate-500">คะแนนเฉลี่ย (เต็ม 5.00)</span>
+          <div class="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="star" class="w-4 h-4"></i>
           </div>
         </div>
-        <div class="mt-3 flex items-baseline gap-2">
+        <div class="mt-3 flex items-baseline gap-1.5">
           <span id="kpiMeanVal" class="text-3xl font-bold text-slate-800">-</span>
           <span class="text-xs text-slate-400">/ 5.00</span>
         </div>
-        <p id="kpiMeanSub" class="mt-1.5 text-xs text-slate-500">ระดับเกณฑ์: -</p>
+        <p id="kpiMeanSub" class="mt-2 text-xs text-slate-500">ระดับความพึงพอใจ: "-"</p>
       </div>
 
-      <div class="kpi-card bg-white rounded-2xl p-5 shadow-sm cursor-pointer" data-kpi="top" onclick="selectKpi('top', this)">
+      <div class="kpi-card bg-white rounded-2xl p-5 shadow-xs cursor-pointer" data-kpi="top" onclick="selectKpi('top', this)">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">ด้านที่ได้คะแนนสูงสุด</span>
-          <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
-            <i data-lucide="award" class="w-5 h-5"></i>
+          <span class="text-xs font-semibold text-slate-500">ด้านที่ได้คะแนนสูงสุด</span>
+          <div class="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="award" class="w-4 h-4"></i>
           </div>
         </div>
         <div class="mt-3">
-          <div id="kpiTopVal" class="text-2xl font-bold text-emerald-600">-</div>
-          <p id="kpiTopName" class="mt-1 text-xs text-slate-600 line-clamp-1">-</p>
+          <div id="kpiTopVal" class="text-3xl font-bold text-emerald-600">-</div>
+          <p id="kpiTopName" class="mt-2 text-xs text-slate-600 truncate">-</p>
         </div>
       </div>
 
-      <div class="kpi-card bg-white rounded-2xl p-5 shadow-sm cursor-pointer" data-kpi="low" onclick="selectKpi('low', this)">
+      <div class="kpi-card bg-white rounded-2xl p-5 shadow-xs cursor-pointer" data-kpi="low" onclick="selectKpi('low', this)">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">ด้านที่ควรเร่งพัฒนา</span>
-          <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
-            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          <span class="text-xs font-semibold text-slate-500">ด้านที่ควรเร่งพัฒนา</span>
+          <div class="w-8 h-8 rounded-lg bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center">
+            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
           </div>
         </div>
         <div class="mt-3">
-          <div id="kpiLowVal" class="text-2xl font-bold text-amber-600">-</div>
-          <p id="kpiLowName" class="mt-1 text-xs text-slate-600 line-clamp-1">-</p>
+          <div id="kpiLowVal" class="text-3xl font-bold text-amber-600">-</div>
+          <p id="kpiLowName" class="mt-2 text-xs text-slate-600 truncate">-</p>
         </div>
       </div>
     </section>
 
     <!-- Row 1: Chart 1 (Line Trend) & Chart 2 (Doughnut Distribution) -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
-              1. แนวโน้มความพึงพอใจรายเดือน (ร้อยละรวม vs ด้านอาคารสถานที่และห้องน้ำ)
-            </h2>
-            <p class="text-xs text-slate-500">เปรียบเทียบคะแนนภาพรวมทั้ง 13 ด้าน กับข้อที่ 1 (ความสะอาดอาคารสถานที่และห้องน้ำ)</p>
-          </div>
+      <div class="panel-card lg:col-span-2 bg-white rounded-2xl p-5 shadow-xs border border-slate-100">
+        <div class="mb-3">
+          <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+            1. แนวโน้มความพึงพอใจรายเดือน (ร้อยละรวม vs ด้านอาคารสถานที่และห้องน้ำ)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">เปรียบเทียบคะแนนภาพรวมทั้ง 13 ด้าน กับข้อที่ 1 (ความสะอาดอาคารสถานที่และห้องน้ำ)</p>
         </div>
         <div class="chart-box">
           <canvas id="trendChart"></canvas>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+      <div class="panel-card bg-white rounded-2xl p-5 shadow-xs border border-slate-100">
         <div class="mb-3">
-          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
             2. สัดส่วนระดับความพึงพอใจ (1–5)
           </h2>
-          <p id="doughnutSub" class="text-xs text-slate-500">การกระจายตัวของคะแนนประเมินทั้งหมด</p>
+          <p id="doughnutSub" class="text-xs text-slate-500 mt-0.5">ข้อมูลช่วง: ภาพรวมเฉลี่ย 13 เดือน</p>
         </div>
         <div class="chart-box">
           <canvas id="distDoughnutChart"></canvas>
@@ -170,26 +184,26 @@
 
     <!-- Row 2: Chart 3 (Horizontal Bar 13 Items) & Chart 4 (Radar 5 Dimensions) -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+      <div class="panel-card lg:col-span-2 bg-white rounded-2xl p-5 shadow-xs border border-slate-100">
         <div class="mb-3">
-          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
             3. คะแนนความพึงพอใจรายข้อประเมิน 13 ด้าน (ร้อยละ)
           </h2>
-          <p id="barSub" class="text-xs text-slate-500">เรียงลำดับตามข้อประเมินมาตรฐาน 1–13 (สีส้ม = ต่ำกว่า 80%)</p>
+          <p class="text-xs text-slate-500 mt-0.5">เรียงลำดับตามข้อประเมินมาตรฐาน 1–13 (สีส้ม = ต่ำกว่า 80%)</p>
         </div>
         <div style="height: 360px; position: relative;">
           <canvas id="itemBarChart"></canvas>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+      <div class="panel-card bg-white rounded-2xl p-5 shadow-xs border border-slate-100">
         <div class="mb-3">
-          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
             4. สมรรถนะบริการ 5 มิติหลัก (Radar)
           </h2>
-          <p class="text-xs text-slate-500">เทียบค่าเฉลี่ยรายเดือนที่เลือก กับค่าเฉลี่ยสะสมทุกเดือน</p>
+          <p class="text-xs text-slate-500 mt-0.5">เทียบค่าเฉลี่ยรายเดือนที่เลือก กับค่าเฉลี่ยสะสมทุกเดือน</p>
         </div>
         <div style="height: 360px; position: relative;">
           <canvas id="radarChart"></canvas>
@@ -199,101 +213,48 @@
 
     <!-- Row 3: Chart 5 (Stacked Bar by Item) & Qualitative Feedback -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+      <div class="panel-card lg:col-span-2 bg-white rounded-2xl p-5 shadow-xs border border-slate-100">
         <div class="mb-3">
-          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+          <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
             5. โครงสร้างความพึงพอใจเชิงลึก (มากที่สุด / มาก / ปานกลาง / น้อย) รายข้อ
           </h2>
-          <p class="text-xs text-slate-500">แสดงสัดส่วนจำนวนผู้ตอบในแต่ละระดับคะแนนเพื่อหาจุดที่มีความเห็นระดับปานกลาง-น้อยสูง</p>
+          <p class="text-xs text-slate-500 mt-0.5">แสดงสัดส่วนจำนวนผู้ตอบในแต่ละระดับคะแนนเพื่อหาจุดที่มีความเห็นระดับปานกลาง-น้อยสูง</p>
         </div>
         <div class="chart-box">
           <canvas id="stackedChart"></canvas>
         </div>
       </div>
 
-      <!-- Qualitative Comments & Suggestions -->
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex flex-col justify-between">
+      <div class="panel-card bg-white rounded-2xl p-5 shadow-xs border border-slate-100 flex flex-col justify-between">
         <div>
-          <h2 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-3">
-            <i data-lucide="message-square-quote" class="w-5 h-5 text-sky-600"></i>
+          <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2 mb-3">
+            <i data-lucide="message-square-quote" class="w-4 h-4 text-sky-600"></i>
             เสียงสะท้อนและข้อเสนอแนะผู้ป่วย
           </h2>
-          <div class="space-y-3 max-h-[290px] overflow-y-auto pr-1" id="feedbackContainer">
-          </div>
+          <div class="space-y-2.5 max-h-[270px] overflow-y-auto pr-1" id="feedbackContainer"></div>
         </div>
         <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
           <span>ความตั้งใจกลับมารับบริการซ้ำ:</span>
-          <span class="font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">100% (กลับมาอีกทุกราย)</span>
+          <span class="font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">100% (กลับมาอีกทุกราย)</span>
         </div>
       </div>
     </section>
 
   </main>
 
-  <!-- Google Sheet CSV Configuration Modal -->
-  <div id="sheetModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div class="flex items-center gap-2">
-          <i data-lucide="link" class="w-5 h-5 text-emerald-600"></i>
-          <h3 class="text-lg font-bold text-slate-800">เชื่อมต่อลิงก์ CSV จาก Google Sheets</h3>
-        </div>
-        <button onclick="closeSheetModal()" class="text-slate-400 hover:text-slate-600">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-900 space-y-1">
-        <p class="font-semibold">วิธีสร้างลิงก์ CSV จาก Google Sheets:</p>
-        <p>1. ไปที่เมนู <b>ไฟล์ (File) &rarr; แชร์ (Share) &rarr; เผยแพร่ไปยังเว็บ (Publish to web)</b></p>
-        <p>2. เลือกแท็บเดือนที่ต้องการ (เช่น <code>ธค_69</code>, <code>มค70</code>) และเปลี่ยนรูปแบบเป็น <b>ค่าที่คั่นด้วยเครื่องหมายจุลภาค (.csv)</b> แล้วคัดลอกลิงก์มาวางด้านล่าง</p>
-      </div>
-
-      <div class="space-y-3 max-h-[340px] overflow-y-auto pr-1">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center bg-slate-50 p-3 rounded-xl border border-slate-200">
-          <div>
-            <label class="text-xs font-bold text-slate-700">ชื่อเดือน (เช่น ธ.ค. 69)</label>
-            <input type="text" id="newMonthLabel" placeholder="ธ.ค. 69" class="mt-1 w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-sky-500">
-          </div>
-          <div class="sm:col-span-2">
-            <label class="text-xs font-bold text-slate-700">https://docs.google.com/spreadsheets/d/e/2PACX-1vRK_Lj7eEeng8FdHCaovDvN9uNO5l9GPHQWRePZO6-qRkAeKYBBaCLroQJhqHmXTzhENruYuDpsEHTR/pub?output=csv</label>
-            <input type="url" id="newMonthUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv" class="mt-1 w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-sky-500">
-          </div>
-        </div>
-        <div class="flex justify-end">
-          <button onclick="addSheetLink()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition">
-            + เพิ่ม / บันทึกลิงก์เดือนนี้
-          </button>
-        </div>
-
-        <div class="border-t border-slate-200 pt-3">
-          <h4 class="text-xs font-bold text-slate-600 mb-2">รายการลิงก์ CSV ที่บันทึกไว้ (อัปเดตอัตโนมัติเมื่อกดปุ่มอัปเดต):</h4>
-          <div id="savedLinksList" class="space-y-2 text-xs"></div>
-        </div>
-      </div>
-
-      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-        <button onclick="closeSheetModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">ปิดหน้าต่าง</button>
-        <button onclick="closeSheetModal(); syncAllConfiguredSheets();" class="px-4 py-2 text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white rounded-xl">บันทึกและดึงข้อมูลทันที</button>
-      </div>
-    </div>
-  </div>
-
 <script>
 // ============================================================================
-// 1. ตั้งค่าลิงก์ GOOGLE SHEET CSV เริ่มต้นตรงนี้ (สามารถใส่ URL แทนค่าว่างได้เลย)
+// 1. วางลิงก์ CSV ของ GOOGLE SHEETS รายเดือนตรงนี้เมื่อต้องการอัปเดตข้อมูลสด
 // ============================================================================
-const DEFAULT_GOOGLE_SHEET_CSV_LINKS = [
-  // ตัวอย่าง: { label: "ธ.ค. 69", url: "https://docs.google.com/spreadsheets/d/e/XXXX/pub?gid=123456&single=true&output=csv" },
-  { label: "ธ.ค. 69", url: "" },
-  { label: "ม.ค. 70", url: "" },
-  { label: "ก.พ. 70", url: "" },
-  { label: "มี.ค. 70", url: "" }
+const GOOGLE_SHEET_CSV_SOURCES = [
+  // ตัวอย่าง: { label: "ธ.ค. 69", url: "https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&single=true&output=csv" }
 ];
 
+const AUTO_SYNC_ON_LOAD = false; // เปลี่ยนเป็น true หากต้องการให้ดึงลิงก์ CSV อัตโนมัติทันทีที่เปิดหน้าเว็บ
+
 // ============================================================================
-// 2. ข้อมูลฐานจริงจากไฟล์ CSV ทั้ง 13 เดือน (ต.ค. 68 - พ.ย. 69)
+// 2. ข้อมูลจริงจากไฟล์ CSV ทั้ง 13 เดือน (ต.ค. 68 - พ.ย. 69)
 // ============================================================================
 const ITEM_NAMES = [
   "1. ความสะอาดอาคารสถานที่และห้องน้ำ",
@@ -477,22 +438,10 @@ let DATASET = [
 ];
 
 // ============================================================================
-// 3. ระบบ PARSER & GOOGLE SHEETS CSV SYNC
+// 3. PARSER, SYNC GOOGLE SHEETS CSV & EXPORT CSV
 // ============================================================================
-function getConfiguredLinks() {
-  const saved = localStorage.getItem('ipd_sat_csv_links');
-  if (saved) return JSON.parse(saved);
-  return DEFAULT_GOOGLE_SHEET_CSV_LINKS.filter(x => x.url && x.url.trim() !== "");
-}
-
-function saveConfiguredLinks(links) {
-  localStorage.setItem('ipd_sat_csv_links', JSON.stringify(links));
-  renderSavedLinks();
-}
-
 function parseWardSurveyCSV(csvText, monthLabel) {
-  const parsed = Papa.parse(csvText, { skipEmptyLines: false });
-  const rows = parsed.data;
+  const rows = Papa.parse(csvText, { skipEmptyLines: false }).data;
   const items = [];
   let summary = null;
   const comments = [];
@@ -503,7 +452,6 @@ function parseWardSurveyCSV(csvText, monthLabel) {
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
     const c0 = (r[0] || '').trim();
-    const c1 = (r[1] || '').trim();
     const lineStr = r.map(x => (x || '').trim()).filter(Boolean).join(' ');
 
     if (/^\d+$/.test(c0) && parseInt(c0) >= 1 && parseInt(c0) <= 13) {
@@ -514,7 +462,6 @@ function parseWardSurveyCSV(csvText, monthLabel) {
       const s1 = parseInt(parseFloat(r[6])) || 0;
       const col8 = parseFloat(r[8]) || 0;
       const col9 = parseFloat(r[9]) || 0;
-      // รองรับทั้งรูปแบบที่คอลัมน์ 8 เป็นค่าเฉลี่ย หรือเป็นร้อยละ
       let meanVal = col8 <= 5 ? col8 : col9;
       let pctVal = col8 <= 5 ? col9 : col8;
       if (meanVal === 0 && (s5+s4+s3+s2+s1) > 0) {
@@ -552,10 +499,9 @@ function parseWardSurveyCSV(csvText, monthLabel) {
     }
   }
 
-  if (items.length < 13) return null; // ข้อมูลยังไม่ถูกกรอกในชีตเดือนนั้น
-
+  if (items.length < 13) return null;
   const totalScoreSum = items.reduce((acc, it) => acc + it.s5 + it.s4 + it.s3 + it.s2 + it.s1, 0);
-  if (totalScoreSum === 0) return null; // ชีตว่าง (ยังไม่ถึงเดือนประเมิน)
+  if (totalScoreSum === 0) return null;
 
   if (!summary) {
     const avgM = +(items.reduce((a, b) => a + b.mean, 0) / items.length).toFixed(2);
@@ -580,42 +526,74 @@ function parseWardSurveyCSV(csvText, monthLabel) {
   };
 }
 
-async function syncAllConfiguredSheets() {
-  const links = getConfiguredLinks().filter(l => l.url && l.url.trim());
-  const statusEl = document.getElementById('syncStatus');
-  if (links.length === 0) {
-    showStatus('ยังไม่ได้ระบุลิงก์ Google Sheet CSV — ขณะนี้แสดงข้อมูลฐาน 13 เดือน (ต.ค. 68 – พ.ย. 69) คลิกปุ่ม "ตั้งค่า Google Sheet CSV" เพื่อเพิ่มลิงก์อัปเดตสด', 'amber');
+async function syncConfiguredCsvLinks() {
+  const validLinks = GOOGLE_SHEET_CSV_SOURCES.filter(x => x.url && x.url.trim());
+  if (validLinks.length === 0) {
+    showStatus('แสดงข้อมูลปัจจุบัน 13 เดือน (ต.ค. 68 – พ.ย. 69) สามารถเพิ่มลิงก์ CSV ของเดือนใหม่ได้ที่ตัวแปร GOOGLE_SHEET_CSV_SOURCES ในโค้ด', 'sky');
     return;
   }
 
-  showStatus(`กำลังดึงข้อมูลจาก Google Sheets (${links.length} ลิงก์)...`, 'sky');
-  let updatedCount = 0;
+  showStatus(`กำลังอัปเดตข้อมูลจาก Google Sheets CSV (${validLinks.length} เดือน)...`, 'sky');
+  let updated = 0;
 
-  for (const item of links) {
+  for (const src of validLinks) {
     try {
-      const res = await fetch(item.url);
-      const text = await res.text();
-      const parsedMonth = parseWardSurveyCSV(text, item.label);
-      if (parsedMonth) {
-        const idx = DATASET.findIndex(d => d.label === item.label);
-        if (idx >= 0) DATASET[idx] = parsedMonth;
-        else DATASET.push(parsedMonth);
-        updatedCount++;
+      const resp = await fetch(src.url);
+      const csvText = await resp.text();
+      const parsed = parseWardSurveyCSV(csvText, src.label);
+      if (parsed) {
+        const idx = DATASET.findIndex(d => d.label === src.label);
+        if (idx >= 0) DATASET[idx] = parsed;
+        else DATASET.push(parsed);
+        updated++;
       }
-    } catch (err) {
-      console.error('Sync error:', item.label, err);
+    } catch (e) {
+      console.error('Error fetching CSV:', src.label, e);
     }
   }
 
   populateMonthDropdown();
   renderDashboard();
-  showStatus(`ซิงค์ข้อมูลสำเร็จ! อัปเดตข้อมูลที่มีคะแนนแล้ว ${updatedCount} เดือนจาก Google Sheets`, 'emerald');
+  showStatus(`อัปเดตข้อมูลสำเร็จแล้ว ${updated} เดือนจาก Google Sheets CSV`, 'emerald');
+}
+
+function exportDashboardCSV() {
+  const selVal = document.getElementById('monthSelector').value;
+  const view = getAggregatedView(selVal);
+  const esc = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+  const lines = [
+    ['ช่วงข้อมูล', 'ความพึงพอใจรวม (%)', 'คะแนนเฉลี่ย (5.00)', 'ระดับเกณฑ์'].map(esc).join(','),
+    [view.titleLabel, view.pct.toFixed(2), view.mean.toFixed(2), view.level].map(esc).join(','),
+    '',
+    ['รายการประเมินความพึงพอใจ', 'ร้อยละ (%)', 'ค่าเฉลี่ย', '5 มากที่สุด', '4 มาก', '3 ปานกลาง', '2 น้อย', '1 น้อยที่สุด'].map(esc).join(',')
+  ];
+
+  view.items.forEach((it, idx) => {
+    lines.push([
+      ITEM_NAMES[idx],
+      it.pct.toFixed(2),
+      it.mean.toFixed(2),
+      it.s5, it.s4, it.s3, it.s2, it.s1
+    ].map(esc).join(','));
+  });
+
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const safeName = view.titleLabel.replace(/\s+/g, '_');
+  a.href = url;
+  a.download = `ipd_satisfaction_${safeName}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 function showStatus(msg, color) {
   const el = document.getElementById('syncStatus');
   el.className = `rounded-xl px-4 py-3 text-xs font-medium flex items-center justify-between bg-${color}-50 border border-${color}-200 text-${color}-800`;
-  el.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.classList.add('hidden')" class="font-bold ml-4">✕</button>`;
+  el.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.classList.add('hidden')" class="font-bold ml-4 cursor-pointer">✕</button>`;
   el.classList.remove('hidden');
 }
 
@@ -688,14 +666,13 @@ function getAggregatedView(selection) {
 }
 
 function calcFiveDimensions(items) {
-  // จัดกลุ่ม 13 ข้อเป็น 5 มิติหลัก
   const avg = (indices) => +(indices.reduce((s, i) => s + items[i].pct, 0) / indices.length).toFixed(2);
   return [
-    avg([0, 1, 2]),       // 1. สถานที่และสิ่งอำนวยความสะดวก (ข้อ 1-3)
-    avg([3]),             // 2. โภชนาการและการจัดส่งอาหาร (ข้อ 4)
-    avg([4, 5, 6, 7]),    // 3. กระบวนการและมนุษยสัมพันธ์บริการ (ข้อ 5-8)
-    avg([8, 9, 10]),      // 4. การดูแลรักษาของแพทย์และพยาบาล (ข้อ 9-11)
-    avg([11, 12])         // 5. การมีส่วนร่วมและความพึงพอใจรวม (ข้อ 12-13)
+    avg([0, 1, 2]),
+    avg([3]),
+    avg([4, 5, 6, 7]),
+    avg([8, 9, 10]),
+    avg([11, 12])
   ];
 }
 
@@ -704,22 +681,20 @@ function renderDashboard() {
   const view = getAggregatedView(selVal);
   const allView = getAggregatedView('ALL');
 
-  // Update KPI Cards
   document.getElementById('kpiPctVal').textContent = `${view.pct.toFixed(2)}%`;
   const badge = document.getElementById('kpiPctBadge');
   if (view.pct >= 85) {
     badge.textContent = 'ผ่านเกณฑ์ (≥85%)';
-    badge.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+    badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
   } else {
     badge.textContent = 'ต่ำกว่า 85%';
-    badge.className = 'text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700';
+    badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
   }
   document.getElementById('kpiPctSub').textContent = `${view.titleLabel} | เป้าหมาย ≥ 85.00%`;
 
   document.getElementById('kpiMeanVal').textContent = view.mean.toFixed(2);
   document.getElementById('kpiMeanSub').textContent = `ระดับความพึงพอใจ: "${view.level}"`;
 
-  // Find Top & Lowest Item
   let maxIdx = 0, minIdx = 0;
   view.items.forEach((it, idx) => {
     if (it.pct > view.items[maxIdx].pct) maxIdx = idx;
@@ -731,9 +706,7 @@ function renderDashboard() {
   document.getElementById('kpiLowVal').textContent = `${view.items[minIdx].pct.toFixed(2)}%`;
   document.getElementById('kpiLowName').textContent = ITEM_NAMES[minIdx];
 
-  // --------------------------------------------------------------------------
-  // Chart 1: Line Chart (แนวโน้มรายเดือน)
-  // --------------------------------------------------------------------------
+  // Chart 1: Line Trend
   if (charts.trend) charts.trend.destroy();
   charts.trend = new Chart(document.getElementById('trendChart'), {
     type: 'line',
@@ -744,8 +717,8 @@ function renderDashboard() {
           label: 'ความพึงพอใจรวม 13 ด้าน (%)',
           data: DATASET.map(d => d.pct),
           borderColor: '#0284c7',
-          backgroundColor: 'rgba(2, 132, 199, 0.12)',
-          borderWidth: 3,
+          backgroundColor: 'rgba(186, 230, 253, 0.35)',
+          borderWidth: 2.5,
           tension: 0.35,
           fill: true,
           pointRadius: 4,
@@ -757,7 +730,7 @@ function renderDashboard() {
           borderColor: '#f59e0b',
           backgroundColor: 'transparent',
           borderWidth: 2.5,
-          borderDash: [5, 5],
+          borderDash: [4, 4],
           tension: 0.35,
           pointRadius: 4,
           pointBackgroundColor: '#f59e0b'
@@ -767,16 +740,12 @@ function renderDashboard() {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      scales: {
-        y: { min: 50, max: 100, ticks: { callback: v => v + '%' } }
-      },
-      plugins: { legend: { position: 'top' } }
+      scales: { y: { min: 50, max: 100, ticks: { callback: v => v + '%' } } },
+      plugins: { legend: { position: 'top', labels: { boxWidth: 14, font: { size: 11 } } } }
     }
   });
 
-  // --------------------------------------------------------------------------
-  // Chart 2: Doughnut Chart (สัดส่วนระดับ 1-5)
-  // --------------------------------------------------------------------------
+  // Chart 2: Doughnut
   document.getElementById('doughnutSub').textContent = `ข้อมูลช่วง: ${view.titleLabel}`;
   if (charts.doughnut) charts.doughnut.destroy();
   charts.doughnut = new Chart(document.getElementById('distDoughnutChart'), {
@@ -793,14 +762,12 @@ function renderDashboard() {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      cutout: '62%',
-      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+      cutout: '64%',
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
     }
   });
 
-  // --------------------------------------------------------------------------
-  // Chart 3: Horizontal Bar Chart (13 ด้าน)
-  // --------------------------------------------------------------------------
+  // Chart 3: Horizontal Bar
   if (charts.bar) charts.bar.destroy();
   charts.bar = new Chart(document.getElementById('itemBarChart'), {
     type: 'bar',
@@ -810,7 +777,7 @@ function renderDashboard() {
         label: `ร้อยละความพึงพอใจ (${view.titleLabel})`,
         data: view.items.map(it => it.pct),
         backgroundColor: view.items.map(it => it.pct < 80 ? '#f59e0b' : it.pct >= 90 ? '#10b981' : '#3b82f6'),
-        borderRadius: 6
+        borderRadius: 5
       }]
     },
     options: {
@@ -825,27 +792,19 @@ function renderDashboard() {
     }
   });
 
-  // --------------------------------------------------------------------------
-  // Chart 4: Radar Chart (5 มิติบริการ)
-  // --------------------------------------------------------------------------
+  // Chart 4: Radar
   if (charts.radar) charts.radar.destroy();
   charts.radar = new Chart(document.getElementById('radarChart'), {
     type: 'radar',
     data: {
-      labels: [
-        'สถานที่ & ห้องน้ำ',
-        'การจัดส่งอาหาร',
-        'บริการ & มารยาท',
-        'การดูแลแพทย์-พยาบาล',
-        'การมีส่วนร่วม & ภาพรวม'
-      ],
+      labels: ['สถานที่ & ห้องน้ำ', 'การจัดส่งอาหาร', 'บริการ & มารยาท', 'การดูแลแพทย์-พยาบาล', 'การมีส่วนร่วม & ภาพรวม'],
       datasets: [
         {
           label: view.titleLabel,
           data: calcFiveDimensions(view.items),
           borderColor: '#8b5cf6',
           backgroundColor: 'rgba(139, 92, 246, 0.2)',
-          borderWidth: 2.5
+          borderWidth: 2
         },
         {
           label: 'ค่าเฉลี่ยสะสมทุกเดือน',
@@ -860,16 +819,12 @@ function renderDashboard() {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      scales: {
-        r: { min: 65, max: 100, ticks: { stepSize: 10, font: { size: 10 } } }
-      },
+      scales: { r: { min: 65, max: 100, ticks: { stepSize: 10, font: { size: 10 } } } },
       plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }
     }
   });
 
-  // --------------------------------------------------------------------------
-  // Chart 5: Stacked Bar Chart (จำนวนผู้ตอบแต่ละระดับคะแนนรายข้อ)
-  // --------------------------------------------------------------------------
+  // Chart 5: Stacked Bar
   if (charts.stacked) charts.stacked.destroy();
   charts.stacked = new Chart(document.getElementById('stackedChart'), {
     type: 'bar',
@@ -885,96 +840,38 @@ function renderDashboard() {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      scales: {
-        x: { stacked: true },
-        y: { stacked: true }
-      },
+      scales: { x: { stacked: true }, y: { stacked: true } },
       plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } }
     }
   });
 
-  // --------------------------------------------------------------------------
-  // Qualitative Feedback List
-  // --------------------------------------------------------------------------
+  // Qualitative Feedback
   const fbContainer = document.getElementById('feedbackContainer');
   fbContainer.innerHTML = '';
-  if (view.suggestions.length > 0) {
-    view.suggestions.slice().reverse().forEach(s => {
-      fbContainer.innerHTML += `
-        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-          <span class="font-bold text-amber-700 block mb-0.5">ข้อเสนอแนะเพื่อปรับปรุง:</span>
-          ${s}
-        </div>`;
-    });
-  }
-  if (view.comments.length > 0) {
-    view.comments.slice().reverse().forEach(c => {
-      fbContainer.innerHTML += `
-        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-          <span class="font-bold text-emerald-700 block mb-0.5">คำชื่นชม / เหตุผลที่กลับมารับบริการ:</span>
-          ${c}
-        </div>`;
-    });
-  }
-  if (view.suggestions.length === 0 && view.comments.length === 0) {
+  view.suggestions.slice().reverse().forEach(s => {
+    fbContainer.innerHTML += `
+      <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950">
+        <span class="font-bold text-amber-700 block mb-0.5">ข้อเสนอแนะเพื่อปรับปรุง:</span>
+        ${s}
+      </div>`;
+  });
+  view.comments.slice().reverse().forEach(c => {
+    fbContainer.innerHTML += `
+      <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs text-emerald-950">
+        <span class="font-bold text-emerald-700 block mb-0.5">คำชื่นชม / เหตุผลที่กลับมารับบริการ:</span>
+        ${c}
+      </div>`;
+  });
+  if (!view.suggestions.length && !view.comments.length) {
     fbContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">ไม่มีข้อความบันทึกเพิ่มเติมในเดือนนี้</p>`;
   }
 }
 
-// ============================================================================
-// 5. MODAL จัดการลิงก์ GOOGLE SHEETS CSV
-// ============================================================================
-function openSheetModal() {
-  renderSavedLinks();
-  document.getElementById('sheetModal').classList.remove('hidden');
-}
-
-function closeSheetModal() {
-  document.getElementById('sheetModal').classList.add('hidden');
-}
-
-function renderSavedLinks() {
-  const listEl = document.getElementById('savedLinksList');
-  const links = getConfiguredLinks();
-  if (links.length === 0) {
-    listEl.innerHTML = `<p class="text-slate-400 italic">ยังไม่มีลิงก์ CSV ที่บันทึกไว้</p>`;
-    return;
-  }
-  listEl.innerHTML = links.map((l, idx) => `
-    <div class="flex items-center justify-between gap-2 p-2.5 bg-slate-50 rounded-lg border border-slate-200">
-      <div class="truncate">
-        <span class="font-bold text-slate-800">${l.label}</span>
-        <span class="text-slate-400 block truncate text-[11px]">${l.url}</span>
-      </div>
-      <button onclick="removeSheetLink(${idx})" class="text-rose-600 hover:text-rose-800 font-semibold px-2 py-1">ลบ</button>
-    </div>
-  `).join('');
-}
-
-function addSheetLink() {
-  const label = document.getElementById('newMonthLabel').value.trim();
-  const url = document.getElementById('newMonthUrl').value.trim();
-  if (!label || !url) return alert('กรุณากรอกทั้งชื่อเดือนและลิงก์ CSV');
-  const links = getConfiguredLinks();
-  const existIdx = links.findIndex(l => l.label === label);
-  if (existIdx >= 0) links[existIdx].url = url;
-  else links.push({ label, url });
-  saveConfiguredLinks(links);
-  document.getElementById('newMonthLabel').value = '';
-  document.getElementById('newMonthUrl').value = '';
-}
-
-function removeSheetLink(idx) {
-  const links = getConfiguredLinks();
-  links.splice(idx, 1);
-  saveConfiguredLinks(links);
-}
-
-// Initialize
 document.getElementById('monthSelector').addEventListener('change', renderDashboard);
 lucide.createIcons();
 populateMonthDropdown();
 renderDashboard();
+if (AUTO_SYNC_ON_LOAD) syncConfiguredCsvLinks();
 </script>
 </body>
 </html>
