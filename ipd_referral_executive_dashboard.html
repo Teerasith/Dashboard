@@ -52,6 +52,7 @@
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
+    <!-- 6 KPI Cards -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
       <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80">
         <p class="text-xs font-medium text-slate-500">ยอดส่งต่อทั้งหมด</p>
@@ -111,6 +112,7 @@
       </div>
     </section>
 
+    <!-- Row 1: Chart 1 (Original Trend) & Chart 2 (Original Dx Concordance) -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80 lg:col-span-2">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
@@ -140,6 +142,44 @@
       </div>
     </section>
 
+    <!-- Row 2 (NEW): Chart 4 (Destination Hospital), Chart 5 (Age Distribution), Chart 6 (Mortality Trend) -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">สัดส่วนโรงพยาบาลปลายทางที่ส่งต่อ</h2>
+            <p class="text-xs text-slate-500">จำแนกจำนวนและร้อยละตามหน่วยบริการปลายทาง</p>
+          </div>
+          <button type="button" onclick="toggleHospChart()" class="text-xs bg-indigo-50 text-indigo-700 hover:bg-indigo-100 px-2.5 py-1 rounded-md font-medium transition no-print">สลับกราฟ</button>
+        </div>
+        <div class="relative h-56 flex items-center justify-center">
+          <canvas id="destinationHospChart"></canvas>
+        </div>
+        <div id="hosp-summary-pills" class="mt-3 grid grid-cols-3 gap-1.5 text-center text-xs"></div>
+      </div>
+
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-slate-800">การกระจายตัวตามช่วงอายุผู้ป่วยส่งต่อ</h2>
+          <p class="text-xs text-slate-500">เปรียบเทียบกลุ่มวัยเด็ก วัยทำงาน และกลุ่มผู้สูงอายุ (≥ 60 ปี)</p>
+        </div>
+        <div class="relative h-64">
+          <canvas id="ageDistChart"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-slate-800">แนวโน้มผู้ป่วยเสียชีวิตหลังส่งต่อรายเดือน</h2>
+          <p class="text-xs text-slate-500">จำนวนผู้เสียชีวิต (ราย) และอัตราการเสียชีวิต (%) จากการติดตาม</p>
+        </div>
+        <div class="relative h-64">
+          <canvas id="deathTrendChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 3: Chart 3 (Original Top Dx Groups) & AI Insights -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200/80">
         <div class="mb-4">
@@ -167,6 +207,7 @@
       </div>
     </section>
 
+    <!-- Monthly Summary Table -->
     <section class="bg-white rounded-xl shadow-sm border border-slate-200/80 overflow-hidden">
       <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
@@ -201,6 +242,7 @@
       </div>
     </section>
 
+    <!-- Case Registry Table -->
     <section class="bg-white rounded-xl shadow-sm border border-slate-200/80 overflow-hidden">
       <div class="p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
@@ -259,7 +301,8 @@
     let rawRecords = [];
     let currentFilter = 'all';
     let dxChartMode = 'doughnut';
-    let chart1, chart2, chart3;
+    let hospChartMode = 'doughnut';
+    let chart1, chart2, chart3, chart4, chart5, chart6;
 
     const fmt = (n) => n.toLocaleString('th-TH');
     const fmtDec = (n) => n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -435,6 +478,11 @@
       updateDashboard();
     }
 
+    function toggleHospChart() {
+      hospChartMode = hospChartMode === 'doughnut' ? 'bar' : 'doughnut';
+      updateDashboard();
+    }
+
     function aggregateMonthly(records) {
       const map = new Map();
       records.forEach(r => {
@@ -475,6 +523,21 @@
           etRate: m.total > 0 ? (m.et / m.total) * 100 : 0,
           deathRate: m.total > 0 ? (m.deaths / m.total) * 100 : 0
         }));
+    }
+
+    function computeAgeBuckets(records) {
+      const labels = ['< 15 ปี', '15–29 ปี', '30–44 ปี', '45–59 ปี', '60–74 ปี', '≥ 75 ปี'];
+      const counts = [0, 0, 0, 0, 0, 0];
+      records.forEach(r => {
+        if (r.age === null) return;
+        if (r.age < 15) counts[0]++;
+        else if (r.age <= 29) counts[1]++;
+        else if (r.age <= 44) counts[2]++;
+        else if (r.age <= 59) counts[3]++;
+        else if (r.age <= 74) counts[4]++;
+        else counts[5]++;
+      });
+      return { labels, counts };
     }
 
     function updateDashboard() {
@@ -558,13 +621,30 @@
 
       const hospCounts = {};
       records.forEach(r => { hospCounts[r.hosp] = (hospCounts[r.hosp] || 0) + 1; });
-      const topHosp = Object.entries(hospCounts).sort((a, b) => b[1] - a[1])[0];
+      const sortedHosps = Object.entries(hospCounts)
+        .map(([hosp, val]) => ({ hosp, count: val }))
+        .sort((a, b) => b.count - a.count);
+      const topHosp = sortedHosps[0] ? [sortedHosps[0].hosp, sortedHosps[0].count] : null;
       document.getElementById('top-hosp-badge').textContent = topHosp
         ? `รพ.ปลายทางหลัก: ${topHosp[0]} (${fmtDec((topHosp[1] / sumTotal) * 100)}%)`
         : 'รพ.ปลายทางหลัก: -';
 
+      const pillColors = [
+        'bg-indigo-50 text-indigo-800',
+        'bg-sky-50 text-sky-800',
+        'bg-slate-100 text-slate-700'
+      ];
+      document.getElementById('hosp-summary-pills').innerHTML = sortedHosps.slice(0, 3).map((h, i) => `
+        <div class="${pillColors[i]} p-1.5 rounded truncate" title="${h.hosp}">
+          <div class="font-bold truncate">${h.hosp}</div>
+          <div>${fmt(h.count)} (${sumTotal > 0 ? fmtDec((h.count / sumTotal) * 100) : '0.00'}%)</div>
+        </div>
+      `).join('');
+
+      const ageBuckets = computeAgeBuckets(records);
+
       renderInsights(records, monthlyData, topHosp, sumMatch, sumMiss, sumUnknown);
-      renderCharts(monthlyData, [sumMatch, sumMiss, sumUnknown], topGroups);
+      renderCharts(monthlyData, [sumMatch, sumMiss, sumUnknown], topGroups, sortedHosps, ageBuckets);
       renderMonthlyTable(monthlyData, { sumTotal, sumU6, sumOver6, sumET, sumMatch, sumMiss, sumUnknown, avgAge, u6Pct, sumDeaths, overallDeathRate });
       renderCaseTable();
     }
@@ -613,9 +693,10 @@
       document.getElementById('insight-footer-right').textContent = `อัปเดตข้อมูลล่าสุด: ${latestDate}`;
     }
 
-    function renderCharts(monthlyData, dxSums, topGroups) {
+    function renderCharts(monthlyData, dxSums, topGroups, sortedHosps, ageBuckets) {
       const labels = monthlyData.map(d => d.month);
 
+      // Chart 1: Original Referral Trend
       if (chart1) chart1.destroy();
       chart1 = new Chart(document.getElementById('referralTrendChart'), {
         type: 'bar',
@@ -669,6 +750,7 @@
         }
       });
 
+      // Chart 2: Original Dx Concordance
       if (chart2) chart2.destroy();
       chart2 = new Chart(document.getElementById('dxConcordanceChart'), {
         type: dxChartMode,
@@ -694,6 +776,108 @@
         }
       });
 
+      // Chart 4 (NEW): Destination Hospitals
+      if (chart4) chart4.destroy();
+      const topHospList = sortedHosps.slice(0, 6);
+      if (sortedHosps.length > 6) {
+        const otherSum = sortedHosps.slice(6).reduce((s, x) => s + x.count, 0);
+        topHospList.push({ hosp: 'อื่นๆ', count: otherSum });
+      }
+      chart4 = new Chart(document.getElementById('destinationHospChart'), {
+        type: hospChartMode,
+        data: {
+          labels: topHospList.map(h => h.hosp),
+          datasets: [{
+            label: 'จำนวน (ราย)',
+            data: topHospList.map(h => h.count),
+            backgroundColor: ['#4f46e5', '#0284c7', '#0d9488', '#f59e0b', '#ec4899', '#8b5cf6', '#94a3b8'],
+            borderWidth: 1,
+            borderRadius: hospChartMode === 'bar' ? 4 : 0
+          }]
+        },
+        options: {
+          indexAxis: hospChartMode === 'bar' ? 'y' : 'x',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: hospChartMode === 'doughnut',
+              position: 'bottom',
+              labels: { font: { family: 'Sarabun', size: 11 } }
+            }
+          }
+        }
+      });
+
+      // Chart 5 (NEW): Age Group Distribution
+      if (chart5) chart5.destroy();
+      chart5 = new Chart(document.getElementById('ageDistChart'), {
+        type: 'bar',
+        data: {
+          labels: ageBuckets.labels,
+          datasets: [{
+            label: 'จำนวนผู้ป่วย (ราย)',
+            data: ageBuckets.counts,
+            backgroundColor: ['#38bdf8', '#2dd4bf', '#14b8a6', '#0284c7', '#f59e0b', '#e11d48'],
+            borderRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'จำนวน (ราย)', font: { family: 'Sarabun' } } },
+            x: { ticks: { font: { family: 'Sarabun', size: 11 } } }
+          }
+        }
+      });
+
+      // Chart 6 (NEW): Mortality Trend
+      if (chart6) chart6.destroy();
+      chart6 = new Chart(document.getElementById('deathTrendChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'เสียชีวิต (ราย)',
+              data: monthlyData.map(d => d.deaths),
+              backgroundColor: 'rgba(225, 29, 72, 0.8)',
+              borderRadius: 4,
+              yAxisID: 'y'
+            },
+            {
+              label: 'อัตราเสียชีวิต (%)',
+              data: monthlyData.map(d => Number(d.deathRate.toFixed(2))),
+              type: 'line',
+              borderColor: '#7c3aed',
+              backgroundColor: '#7c3aed',
+              borderWidth: 2.5,
+              pointRadius: 3.5,
+              tension: 0.3,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { position: 'top', labels: { font: { family: 'Sarabun', size: 11 } } } },
+          scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 }, title: { display: true, text: 'ราย', font: { family: 'Sarabun' } } },
+            y1: {
+              beginAtZero: true,
+              position: 'right',
+              grid: { drawOnChartArea: false },
+              ticks: { callback: v => v + '%' }
+            }
+          }
+        }
+      });
+
+      // Chart 3: Original Top Dx Groups
       if (chart3) chart3.destroy();
       chart3 = new Chart(document.getElementById('topDxGroupChart'), {
         type: 'bar',
