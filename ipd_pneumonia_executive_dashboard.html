@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pneumonia Surveillance &amp; KPI Executive Dashboard — ปีงบประมาณ 2569</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg-canvas: #f1f5f9;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f8fafc;
+    --bg-hover: #f0fdfa;
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    --border-light: #e2e8f0;
+    --border-med: #cbd5e1;
+
+    --teal-primary: #0F766E;
+    --teal-dark: #115e59;
+    --teal-soft: #ccfbf1;
+    --slate-dark: #1E293B;
+    --blue: #2563eb;
+    --blue-soft: #dbeafe;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --rose: #e11d48;
+    --rose-soft: #ffe4e6;
+    --indigo: #4f46e5;
+    --indigo-soft: #e0e7ff;
+    --emerald: #059669;
+    --emerald-soft: #d1fae5;
+
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.07);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Noto Sans Thai';
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono {
+    font-family: 'Noto Sans Thai';
+  }
+
+  /* Header Bar */
+  .topbar {
+    background: linear-gradient(135deg, #0f2942 0%, #1E293B 52%, #0F766E 100%);
+    color: #ffffff;
+    padding: 22px 28px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: var(--shadow-md);
+  }
+
+  .topbar-inner {
+    max-width: 1520px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #99f6e4;
+    background: rgba(15, 118, 110, 0.35);
+    border: 1px solid rgba(153, 246, 228, 0.3);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+
+  .topbar h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .topbar-sub {
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-top: 3px;
+  }
+
+  .topbar-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .header-stat {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--radius-md);
+    padding: 8px 14px;
+    font-size: 12px;
+    color: #e2e8f0;
+  }
+
+  .header-stat strong {
+    display: block;
+    font-size: 14px;
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 20px 28px 48px;
+  }
+
+  /* Filter Toolbar */
+  .filter-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .filter-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 auto;
+  }
+
+  .filter-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .filter-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  select, .search-box {
+    font-family: 'Noto Sans Thai', sans-serif;
+    font-size: 13px;
+    border: 1px solid var(--border-med);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    padding: 7px 12px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  select:focus, .search-box:focus {
+    border-color: var(--teal-primary);
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+  }
+
+  .search-box {
+    min-width: 240px;
+    flex: 1 1 240px;
+    max-width: 360px;
+  }
+
+  .btn {
+    font-family: 'Noto Sans Thai', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-med);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+  }
+
+  .btn-teal {
+    background: var(--teal-primary);
+    border-color: var(--teal-primary);
+    color: #ffffff;
+  }
+
+  .btn-teal:hover {
+    background: var(--teal-dark);
+    color: #ffffff;
+  }
+
+  /* Methodology Note */
+  .note-banner {
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    border-left: 4px solid var(--teal-primary);
+    color: #134e4a;
+    border-radius: var(--radius-md);
+    padding: 11px 16px;
+    font-size: 12.8px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  /* KPI Strip */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .kpi-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--accent, var(--teal-primary));
+  }
+
+  .kpi-head {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .kpi-main {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .kpi-num {
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.15;
+  }
+
+  .kpi-pill {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--pill-bg, var(--teal-soft));
+    color: var(--pill-fg, var(--teal-dark));
+    white-space: nowrap;
+  }
+
+  .kpi-foot {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  /* Section Headings */
+  .section-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 24px 0 12px;
+  }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--slate-dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 18px;
+    border-radius: 99px;
+    background: var(--teal-primary);
+  }
+
+  .section-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Chart Grids */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 1120px) {
+    .grid-2, .grid-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .card-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .chart-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #475569;
+    white-space: nowrap;
+  }
+
+  .chart-wrap {
+    position: relative;
+    height: 280px;
+    width: 100%;
+  }
+
+  .chart-wrap-tall {
+    position: relative;
+    height: 310px;
+    width: 100%;
+  }
+
+  /* Severity Mini Summary inside Chart 8 Card */
+  .severity-chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .sev-chip {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+  }
+
+  .sev-chip strong {
+    color: var(--rose);
+    font-size: 12.5px;
+  }
+
+  /* Table Card */
+  .table-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    margin-top: 22px;
+  }
+
+  .table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.8px;
+  }
+
+  th {
+    background: #f8fafc;
+    color: var(--slate-dark);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 11px;
+    border-bottom: 1px solid var(--border-med);
+    white-space: nowrap;
+  }
+
+  th.num, td.num {
+    text-align: right;
+  }
+
+  th.center, td.center {
+    text-align: center;
+  }
+
+  td {
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--border-light);
+    vertical-align: top;
+  }
+
+  tbody tr:hover {
+    background: var(--bg-hover);
+  }
+
+  .cell-multi {
+    max-width: 210px;
+    white-space: pre-line;
+    font-size: 11.8px;
+    color: var(--text-secondary);
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .tag-improve { background: var(--emerald-soft); color: #065f46; }
+  .tag-advice { background: var(--amber-soft); color: #92400e; }
+  .tag-refer { background: var(--blue-soft); color: #1e40af; }
+  .tag-death { background: var(--rose-soft); color: #9f1239; }
+  .tag-ett { background: #ffe4e6; color: #be123c; }
+  .tag-neutral { background: #e2e8f0; color: #334155; }
+
+  .pagination-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <div class="brand-pill">Pneumonia Surveillance &amp; Executive Quality Dashboard · FY 2569</div>
+      <h1>แดชบอร์ดเฝ้าระวังโรคปอดอักเสบและตัวชี้วัดคลินิก ปีงบประมาณ 2569</h1>
+      <div class="topbar-sub">วิเคราะห์ข้อมูลผู้ป่วย 192 ราย จากไฟล์รายเดือน 11 เดือน (ต.ค. 2568 – ก.ย. 2569, ยกเว้น มี.ค. 2569) และตารางสรุปตัวชี้วัด KPI</div>
+    </div>
+    <div class="topbar-badges">
+      <div class="header-stat">
+        <span>ฐานข้อมูลผู้ป่วยรายบุคคล</span>
+        <strong class="mono">192 ราย (11 เดือน)</strong>
+      </div>
+      <div class="header-stat">
+        <span>วันนอนรวม (LOS)</span>
+        <strong class="mono">1,073 วัน (เฉลี่ย 5.59)</strong>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Interactive Filter Bar -->
+  <section class="filter-panel" aria-label="ตัวกรองข้อมูล">
+    <div class="filter-controls">
+      <div class="filter-item">
+        <span class="filter-label">เดือน:</span>
+        <select id="monthFilter">
+          <option value="ALL">ทุกเดือน (11 เดือน: ต.ค. 68 – ก.ย. 69)</option>
+        </select>
+      </div>
+
+      <div class="filter-item">
+        <span class="filter-label">กลุ่มอายุ:</span>
+        <select id="ageFilter">
+          <option value="ALL">ทุกกลุ่มอายุ</option>
+          <option value="ผู้ใหญ่ (≥15 ปี)">ผู้ใหญ่ (≥15 ปี)</option>
+          <option value="เด็ก (<15 ปี)">เด็ก (&lt;15 ปี)</option>
+        </select>
+      </div>
+
+      <div class="filter-item">
+        <span class="filter-label">สถานะจำหน่าย:</span>
+        <select id="outcomeFilter">
+          <option value="ALL">ทุกสถานะจำหน่าย</option>
+          <option value="D/C Improve">D/C Improve</option>
+          <option value="D/C Advice again">D/C Advice again</option>
+          <option value="Refer">Refer</option>
+          <option value="Death">Death</option>
+          <option value="ไม่ระบุ">ไม่ระบุ</option>
+        </select>
+      </div>
+
+      <input type="text" id="globalSearch" class="search-box" placeholder="ค้นหา HN, ชื่อ-สกุล, โรคร่วม, ผล C/S, ATB...">
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn" id="resetBtn">รีเซ็ตตัวกรอง</button>
+      <button type="button" class="btn btn-teal" id="exportBtn">ส่งออก CSV</button>
+    </div>
+  </section>
+
+  <!-- Data Completeness & Tagging Note -->
+  <div class="note-banner">
+    <span>📌</span>
+    <div>
+      <strong>หมายเหตุข้อมูลและการนับหมวดหมู่:</strong> ข้อมูลผู้ป่วยรายบุคคลที่แนบมามีครบ <strong>11 เดือน (รวม 192 ราย)</strong> โดย<strong>เดือน มี.ค. 2569 ไม่มีข้อมูลในไฟล์</strong> (จึงแสดงเป็น 0 ในกราฟรายเดือนของชุดข้อมูล 192 รายนี้) สำหรับคอลัมน์ที่มีหลายรายการใน 1 ผู้ป่วย เช่น <strong>Underlying (โรคร่วม)</strong>, <strong>ผล C/S</strong> และ <strong>ATB (ยาปฏิชีวนะ/ต้านไวรัส)</strong> ระบบจะนับแยกตามหมวดหมู่/แท็กที่ปรากฏในแต่ละราย (ผู้ป่วย 1 รายอาจมีโรคร่วมหรือยาได้มากกว่า 1 รายการ)
+    </div>
+  </div>
+
+  <!-- Top KPI Strip -->
+  <section class="kpi-strip" id="kpiStrip"></section>
+
+  <!-- Section 1: Trend & Outcomes -->
+  <div class="section-bar">
+    <div class="section-title">1. แนวโน้มรายเดือนและผลลัพธ์การรักษา (Monthly Trends &amp; Outcomes)</div>
+    <div class="section-desc">ติดตามรายเดือน ต.ค. 68 – ก.ย. 69 และสัดส่วนสถานะจำหน่าย</div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">จำนวนผู้ป่วยรายเดือน เทียบ % เสียชีวิต และ % On ETT</div>
+          <div class="card-sub">แท่ง: จำนวนผู้ป่วย (ราย) | เส้น: อัตราเสียชีวิต (%) และ % On ETT</div>
+        </div>
+        <span class="chart-badge">Chart 1</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart1Combo"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">แนวโน้ม % Refer, % Re-admit และวันนอนเฉลี่ย (LOS)</div>
+          <div class="card-sub">เปรียบเทียบอัตรา Refer, อัตรา Re-admit (%) และ LOS เฉลี่ย (วัน) รายเดือน</div>
+        </div>
+        <span class="chart-badge">Chart 2</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart2Trend"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">สัดส่วนสถานะจำหน่ายผู้ป่วย (Discharge Outcomes)</div>
+          <div class="card-sub">จำแนกตามผลการจำหน่าย (Improve, Advice again, Refer, Death, ไม่ระบุ)</div>
+        </div>
+        <span class="chart-badge">Chart 3</span>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart3Outcome"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Demographics, Comorbidities, Microbiology & Therapy -->
+  <div class="section-bar">
+    <div class="section-title">2. ลักษณะประชากร โรคร่วม ผลเพาะเชื้อ และการใช้ยา (Demographics, U/D, C/S &amp; ATB)</div>
+    <div class="section-desc">วิเคราะห์โปรไฟล์ผู้ป่วย โรคร่วม เชื้อก่อโรค/เชื้อดื้อยา และกลุ่มยาที่ใช้</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">กลุ่มอายุและเพศของผู้ป่วย (Age Distribution by Sex)</div>
+          <div class="card-sub">เปรียบเทียบผู้ป่วยเด็ก (&lt;15 ปี) และผู้ใหญ่/ผู้สูงอายุ แยกตามเพศ</div>
+        </div>
+        <span class="chart-badge">Chart 4</span>
+      </div>
+      <div class="chart-wrap-tall">
+        <canvas id="chart4AgeSex"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">โรคร่วมที่พบบ่อย (Top Underlying Conditions)</div>
+          <div class="card-sub">นับจำนวนครั้งที่พบในกลุ่มโรคประจำตัวหลัก (1 ผู้ป่วยอาจมีหลายโรคร่วม)</div>
+        </div>
+        <span class="chart-badge">Chart 5</span>
+      </div>
+      <div class="chart-wrap-tall">
+        <canvas id="chart5Underlying"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">ผลเพาะเชื้อ / C/S ที่ตรวจพบและเชื้อดื้อยา</div>
+          <div class="card-sub">จำแนกตามกลุ่มเชื้อก่อโรค เชื้อดื้อยา (MDR/CRE/ESBL) และสถานะการส่งตรวจ</div>
+        </div>
+        <span class="chart-badge">Chart 6</span>
+      </div>
+      <div class="chart-wrap-tall">
+        <canvas id="chart6Culture"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">กลุ่มยาปฏิชีวนะและยาต้านไวรัสที่ใช้บ่อย</div>
+          <div class="card-sub">จำนวนผู้ป่วยที่ได้รับยาแต่ละกลุ่ม (นับแยกตามรายการยาที่ระบุ)</div>
+        </div>
+        <span class="chart-badge">Chart 7</span>
+      </div>
+      <div class="chart-wrap-tall">
+        <canvas id="chart7Atb"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Admission Severity & LOS by Outcome -->
+  <div class="section-bar">
+    <div class="section-title">3. สัญญาณความรุนแรงแรกรับและวันนอนแยกตามสถานะจำหน่าย</div>
+    <div class="section-desc">ประเมินความเสี่ยงทางคลินิกแรกรับและระยะเวลานอนโรงพยาบาลตามผลลัพธ์</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">สัญญาณความรุนแรงแรกรับ (Admission Vitals &amp; WBC Risk)</div>
+          <div class="card-sub">สัดส่วนผู้ป่วยที่มีความผิดปกติแรกรับเทียบกับผู้ป่วยที่ตรวจ/บันทึกค่า</div>
+        </div>
+        <span class="chart-badge">Chart 8A</span>
+      </div>
+      <div class="severity-chips" id="severityChips"></div>
+      <div class="chart-wrap" style="height:225px;">
+        <canvas id="chart8Severity"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">วันนอนเฉลี่ยแยกตามสถานะจำหน่าย (Mean LOS by Outcome)</div>
+          <div class="card-sub">ค่าเฉลี่ยจำนวนวันนอน (วัน) ในแต่ละกลุ่มสถานะจำหน่าย</div>
+        </div>
+        <span class="chart-badge">Chart 8B</span>
+      </div>
+      <div class="chart-wrap-tall">
+        <canvas id="chart8LosOutcome"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Searchable Patient & Clinical Log Table -->
+  <section class="table-card" aria-label="ทะเบียนผู้ป่วยรายบุคคล">
+    <div class="table-toolbar">
+      <div>
+        <div class="card-title">ทะเบียนผู้ป่วยและบันทึกทางคลินิก (Patient &amp; Clinical Log)</div>
+        <div class="card-sub" id="tableSummaryText">กำลังโหลดข้อมูล...</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="filter-label">แสดงหน้าละ:</span>
+        <select id="pageSizeSelect">
+          <option value="15">15 ราย</option>
+          <option value="30" selected>30 ราย</option>
+          <option value="50">50 ราย</option>
+          <option value="200">ทั้งหมด</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="clinicalTable">
+        <thead>
+          <tr>
+            <th>HN</th>
+            <th>ชื่อ-สกุล</th>
+            <th>เดือน</th>
+            <th class="num">อายุ</th>
+            <th>Underlying</th>
+            <th>V/S (BT/PR/RR/SpO2)</th>
+            <th class="center">On ETT</th>
+            <th>ผล C/S</th>
+            <th>ATB</th>
+            <th>สถานะจำหน่าย</th>
+            <th class="num">วันนอน</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="pagination-row">
+      <div id="paginationInfo">แสดง 0 รายการ</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="btn" id="prevPageBtn">ก่อนหน้า</button>
+        <span id="pageLabel" class="mono">หน้า 1 / 1</span>
+        <button type="button" class="btn" id="nextPageBtn">ถัดไป</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const MONTHS_ORDER = [
+  "ต.ค. 68", "พ.ย. 68", "ธ.ค. 68", "ม.ค. 69", "ก.พ. 69", "มี.ค. 69",
+  "เม.ย. 69", "พ.ค. 69", "มิ.ย. 69", "ก.ค. 69", "ส.ค. 69", "ก.ย. 69"
+];
+
+const KPI_SHEET_SUMMARY = {
+  monthsAvailable: 11,
+  missingMonth: "มี.ค. 69",
+  totalCases: 192,
+  deaths: 9,
+  deathRate: 4.69,
+  ett: 21,
+  ettRate: 10.94,
+  refer: 15,
+  referRate: 7.81,
+  readmit: 25,
+  readmitRate: 13.02,
+  losSum: 1073,
+  avgLos: 5.59,
+  kpiSheetAvg: 5.58
+};
+
+const RAW_PATIENTS = [{"month": "ต.ค. 68", "hn": "17570", "name": "นายเคน ประวันเนาว์", "age": 77.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "HT, COPD", "bt": "37.7", "pr": "90", "rr": "22", "spo2": "97", "wbc": "7790", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "Oseltamivir"}, {"month": "ต.ค. 68", "hn": "47381", "name": "นายทองสุข แก้วศรี", "age": 80.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "HT, COPD", "bt": "37.4", "pr": "112", "rr": "28", "spo2": "100", "wbc": "7660", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 8.0, "cs": "H/C = NG 1 day*2 ขวด", "atb": "Ceftazidime 2 gmIV Slowly push Q 12 hr"}, {"month": "ต.ค. 68", "hn": "81998", "name": "นางสมบัติ รัตนวงศ์", "age": 70.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "DM, HT, DLP, CKD3", "bt": "37.7", "pr": "115", "rr": "16", "spo2": "100", "wbc": "11790", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 9.0, "cs": "H/C = Salmonella Groub D©*2ขวด", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD"}, {"month": "ต.ค. 68", "hn": "50468", "name": "นายวิฑูรย์ โพธิ์ศรี", "age": 75.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "No U/D", "bt": "36.7", "pr": "71", "rr": "20", "spo2": "99", "wbc": "6500", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 10.0, "cs": "H/C*II =NG 1 day\nSputum C/S= NG 3 day", "atb": "Fortum 2 gm IV stat then 1 gm IV q 8 hr. \nClindamycin600mg + D5W100ml IV drip in 30 min Q 8 hr"}, {"month": "ต.ค. 68", "hn": "2966", "name": "นายโสภา ประแดงอ่อน", "age": 81.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "HT", "bt": "38.0", "pr": "86", "rr": "40", "spo2": "97", "wbc": "7900", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "H/C*II =NG 1 day\nSputum C/S=Namal flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD \nOseltamivir"}, {"month": "ต.ค. 68", "hn": "4609", "name": "นางทองจันทร์ ขนันทอง", "age": 83.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "HT", "bt": "38.5", "pr": "115", "rr": "36", "spo2": "92", "wbc": "13450", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "H/C*II =NG 1 day\nSputum C/S=Namal flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + D5W100ml IV drip in 30 min Q 8 hr"}, {"month": "ต.ค. 68", "hn": "51927", "name": "นางนวล ดอนน้อยหน่า", "age": 92.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "DM HT CKD3", "bt": "36.5", "pr": "104", "rr": "28", "spo2": "94", "wbc": "9450", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "H/C*II =NG 1 day\nSputum C/S=Few of Candida albicans", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD \nROXithromycin"}, {"month": "ต.ค. 68", "hn": "1323", "name": "นางคำเพียง อรรคฮาด", "age": 75.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "DM", "bt": "40.0", "pr": "114", "rr": "22", "spo2": "97", "wbc": "1610", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 11.0, "cs": "H/C: NG 3 day\nSputum ไม่ได้ส่งตรวจ", "atb": "Cef-3 -> Ceftazedime 2 gm iv q 8 hr"}, {"month": "ต.ค. 68", "hn": "68543", "name": "นางสมเกียรติ ดอนซุยแป", "age": 68.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "DM HT CKD3", "bt": "39.9", "pr": "132", "rr": "36", "spo2": "88", "wbc": "20180", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "H/C*II =NG 1 day\nSputum C/S=Namal flora\nsputum gene x-pert \nAFB*3 : negative", "atb": "Ceftazedime 2 gm iv q 8 hr \n+ Roxithromycin"}, {"month": "ต.ค. 68", "hn": "14927", "name": "นางหวัด หะลันดา", "age": 84.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "HT", "bt": "378.0", "pr": "92", "rr": "24", "spo2": "89", "wbc": "9890", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 5.0, "cs": "H/C*II =NG 1 day\nSputum C/S=Namal flora", "atb": "Cef-3 2 gm iv OD, Clindamycin 600 mg iv q 8 hr \nRoxythromycin"}, {"month": "ต.ค. 68", "hn": "67400", "name": "นายสุพันธ์ อำนวย", "age": 53.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "Brain tomor", "bt": "39.0", "pr": "140", "rr": "28", "spo2": "88", "wbc": "13970", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 1.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "Cef-3 2 gm iv OD, Clindamycin 600 mg iv q 8 hr"}, {"month": "ต.ค. 68", "hn": "3840", "name": "นางประนอม ทูลพุทธา", "age": 70.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "DM HT DLP", "bt": "40.0", "pr": "114", "rr": "28", "spo2": "93", "wbc": "18810", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 2.0, "cs": "H/C*II =NG 1 day", "atb": "Cef-3 2 gm iv OD \nRoxythromycin"}, {"month": "ต.ค. 68", "hn": "37953", "name": "นายม้วน หมั่นมี", "age": 75.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "No U/D", "bt": "39.6", "pr": "94", "rr": "32", "spo2": "95", "wbc": "10750", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "H/C*II =NG 1 day\nSputum C/S=Namal flora", "atb": "Cef-3 2 gm iv OD \nRoxythromycin"}, {"month": "ต.ค. 68", "hn": "27694", "name": "นางเหลา จาวใจเด็ด", "age": 91.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "HFpEF Gout HT", "bt": "38.8", "pr": "90", "rr": "30", "spo2": "95", "wbc": "12320", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "H/C*II =NG 1 day\nSputum C/S=Namal flora", "atb": "Ceftazedime 2 gm iv q 8 hr \n+ Roxithromycin"}, {"month": "ต.ค. 68", "hn": "42540", "name": "นางคำกอง หนองขุ่นสาร", "age": 77.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "No U/D", "bt": "36.7", "pr": "75", "rr": "20", "spo2": "99", "wbc": "4630", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 2.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "Cef-3 2 gm iv OD \nRoxythromycin"}, {"month": "ต.ค. 68", "hn": "88026", "name": "นายบัวไล คำอ้อ", "age": 74.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "COPD", "bt": "38.6", "pr": "128", "rr": "26", "spo2": "90", "wbc": "16420", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "H/C*II =NG 1 day\nSputum C/S=Namal flora", "atb": "Cef-3 2 gm iv OD, Clindamycin 600 mg iv q 8 hr"}, {"month": "ต.ค. 68", "hn": "62544", "name": "นายเพชร ลาดบัวขาว", "age": 75.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "CA LUNG MULTIPLE metastase", "bt": "36.4", "pr": "64", "rr": "30", "spo2": "100", "wbc": "ไม่ได้ตรวจ", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 2.0, "cs": "(Sputum C/S  23/9/2568) K.pneumoniae _ESBL_MDR  \nH/C:NG 1 day (15/9/68)", "atb": "Ceftazedime 2 gm iv q 8 hr ,\nClindamycin 600 mg iv q 8 hr"}, {"month": "ต.ค. 68", "hn": "107138", "name": "ด.ญ.นันทนัช ฐานะ", "age": 2.0, "age_grp": "เด็ก (<15 ปี)", "sex": "หญิง", "ud": "No U/D", "bt": "37.7", "pr": "156", "rr": "46", "spo2": "93", "wbc": "5460", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "H/C *I : NG 5 day", "atb": "Oseltamivir"}, {"month": "ต.ค. 68", "hn": "109243", "name": "ด.ญ.ธนัฐศุภา บุญบรรดา", "age": 2.0, "age_grp": "เด็ก (<15 ปี)", "sex": "หญิง", "ud": "No U/D", "bt": "37.5", "pr": "160", "rr": "40", "spo2": "95", "wbc": "14600", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "ไม่ได้เจาะ", "atb": "Cef-3 1 gm iv OD"}, {"month": "ต.ค. 68", "hn": "105850", "name": "ด.ญ.ณัฐรดา กล่อมเอี้ยง", "age": 11.0, "age_grp": "เด็ก (<15 ปี)", "sex": "หญิง", "ud": "No U/D", "bt": "37.7", "pr": "120", "rr": "24", "spo2": "95", "wbc": "19620", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "H/C*II =NG 1 day\nSputum C/S=Namal flora", "atb": "Cef-3 2 gm iv OD \nRoxythromycin"}, {"month": "ต.ค. 68", "hn": "11073", "name": "นางลำใย แก่นโสม", "age": 69.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "AF DCM DM", "bt": "39.0", "pr": "110", "rr": "24", "spo2": "96", "wbc": "7170", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "H/C*II =NG 1 day\nSputum C/S=Namal flora", "atb": "Cef-3 2 gm iv OD, Clindamycin 600 mg iv q 8 hr"}, {"month": "ต.ค. 68", "hn": "105262", "name": "ด.ช.กฤตชัย แก้วดวง", "age": 4.0, "age_grp": "เด็ก (<15 ปี)", "sex": "ชาย", "ud": "Asthma, Hypothyroid", "bt": "39.0", "pr": "136", "rr": "64", "spo2": "89", "wbc": "13950", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 8.0, "cs": "H/C*I =NG 1 day", "atb": "Ceftriaxone 700 mg iv OD"}, {"month": "ต.ค. 68", "hn": "68411", "name": "พระครูโสภิตธรรมนาถ (ทวี ใบธรรม)", "age": 62.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ไม่ระบุ", "ud": "Rheumatoid", "bt": "38.1", "pr": "95", "rr": "30", "spo2": "95", "wbc": "14230", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "H/C*II =NG 1 day\nSputum C/S=Namal flora", "atb": "Cef-3 2 gm iv OD, Clindamycin 600 mg iv q 8 hr"}, {"month": "ต.ค. 68", "hn": "13606", "name": "นางจันที รัตนวรรณ", "age": 71.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "CKD5, T2DM, HTN", "bt": "36.4", "pr": "78", "rr": "24", "spo2": "97", "wbc": "6960", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "H/C*II =NG 1 day\nSputum C/S=Namal flora", "atb": "Cef-3 2 gm iv OD\nRoxthromycin"}, {"month": "ต.ค. 68", "hn": "109962", "name": "ด.ช.ธนัช ธงวิชัย", "age": 1.0, "age_grp": "เด็ก (<15 ปี)", "sex": "ชาย", "ud": "No U/D", "bt": "37.1", "pr": "183", "rr": "50", "spo2": "94", "wbc": "11540", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "ไม่ได้ส่งตรวจ", "atb": ""}, {"month": "ต.ค. 68", "hn": "50697", "name": "นายประมวล กองอ้น", "age": 77.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "IHD 2 y s/p balloon", "bt": "37.8", "pr": "78", "rr": "28", "spo2": "98", "wbc": "17610", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 1.0, "cs": "H/C*II =NG 1 day", "atb": "Cef-3 2 gm iv OD\nDoxycyclin 100 mg 1*2 oral pc"}, {"month": "ต.ค. 68", "hn": "33385", "name": "นายทองดี สาผม", "age": 61.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "DM, DLP", "bt": "37.3", "pr": "92", "rr": "24", "spo2": "96", "wbc": "10580", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "Sputum C/S=Namal flora\nMeliodosis:1:640", "atb": "Cef-3 2 gm iv OD, Clindamycin 600 mg iv q 8 hr \nOseltamivir"}, {"month": "ต.ค. 68", "hn": "105867", "name": "ด.ช.วรเชษฐ์ พลบูรณ์", "age": 3.0, "age_grp": "เด็ก (<15 ปี)", "sex": "ชาย", "ud": "No U/D", "bt": "38.6", "pr": "176", "rr": "46", "spo2": "96", "wbc": "14020", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "H/C*I =NG 1 day", "atb": "Ceftriaxone 1 g+ NSS100ml IV drip in 30 min OD \nOseltamivir"}, {"month": "ต.ค. 68", "hn": "13298", "name": "นายสุระเทพ แสนยา", "age": 54.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "No U/D", "bt": "37.2", "pr": "110", "rr": "24", "spo2": "94", "wbc": "11880", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "Sputum C/S=Namal flora", "atb": "Cef-3 2 gm iv OD \nRoxythromycin"}, {"month": "ต.ค. 68", "hn": "30168", "name": "นางเสาร์ มาพลับ", "age": 71.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "Asthma ,  HT  loss  f/U", "bt": "36.5", "pr": "80", "rr": "24", "spo2": "92", "wbc": "4600", "ett": 0, "refer": 1, "death": 0, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Refer", "los": 1.0, "cs": "Sputum C/S=Klebseilla pneumoniae", "atb": "Ceftazedime 2 gm iv q 8 hr ,\nClindamycin 600 mg iv q 8 hr \nRoxythromycin"}, {"month": "ต.ค. 68", "hn": "42024", "name": "นางไมล์ ศรีฐาน", "age": 81.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "DM HT DLP AKI", "bt": "36.0", "pr": "88", "rr": "20", "spo2": "96", "wbc": "5420", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 2.0, "cs": "H/C*II =NG 1 day", "atb": "Cef-3 2 gm iv OD, Levofloxacin 750 mg oral 1*1 ac"}, {"month": "ต.ค. 68", "hn": "11123", "name": "นางนิยม เตินเตียน", "age": 65.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "DMT2, HT, DLP", "bt": "37.6", "pr": "100", "rr": "20", "spo2": "98", "wbc": "13120", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "H/C*II =NG 1 day\nSputum C/S=Candida albican", "atb": "Cef-3 2 gm iv OD"}, {"month": "ต.ค. 68", "hn": "33693", "name": "นางนารี จิระกัญญา", "age": 87.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "HT AKI", "bt": "36.7", "pr": "90", "rr": "32", "spo2": "83", "wbc": "13600", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "H/C*II =NG 1 day\nSputum C/S=Klebseilla pnuemoniae", "atb": "Cef-3 2 gm iv OD-> Fortum\nClindamycin 600 mg iv q 8 hr \nOseltamivir"}, {"month": "พ.ย. 68", "hn": "11991", "name": "น.ส.นวลจันทร์ พิมพ์เวียง", "age": 54.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "Congenital  anomaly with\npathological  lung dz.", "bt": "36.4", "pr": "84", "rr": "36", "spo2": "72.0", "wbc": "10120", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 10.0, "cs": "H/C*II =NG 5 day\nSputum C/S=Namal flora", "atb": "Fortum 2 gm iv q 8 hr.\nClindamycin 600 mg iv q 8 hr"}, {"month": "พ.ย. 68", "hn": "5313", "name": "นางเขียว โชคบัณฑิต", "age": 60.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "ESRD on CAPD, DM HT ACD", "bt": "39.9", "pr": "96", "rr": "22", "spo2": "90.0", "wbc": "10550", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 2.0, "cs": "H/C*II =NG 5 day", "atb": "Fortum 2 gm iv q OD\nOseltamivir"}, {"month": "พ.ย. 68", "hn": "37576", "name": "นายวารินทร์ ป้องนาชัย", "age": 61.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "ESRD, no RRT, DM,HTN, gout", "bt": "37.5", "pr": "74", "rr": "34", "spo2": "88.0", "wbc": "13070", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 6.0, "cs": "H/C*II =NG 5 day\nSputum C/S=Klebsiellar Pneumoniae (CPO)(CRE)(MDR)", "atb": "CefTAZidim2 gm iv stat, then 1 gm iv q 12 hr.\nClindamycin600mg + D5W100ml IV drip in 30 min Q 8 hr"}, {"month": "พ.ย. 68", "hn": "58337", "name": "นางหนูนิล ป้องนาชัย", "age": 79.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "no U/D", "bt": "37.0", "pr": "98", "rr": "20", "spo2": "96.0", "wbc": "ไม่ได้เจาะ Lab", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 2.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "ไม่มี ATB ได้รับยาครบมาจาก รพ.นภ."}, {"month": "พ.ย. 68", "hn": "58597", "name": "นายทวี ป้องเรือ", "age": 57.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "พิการแต่กำเนิดหลังค่อม", "bt": "36.9", "pr": "82", "rr": "28", "spo2": "97.0", "wbc": "7390", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 6.0, "cs": "H/C*II =NG 5 day\nSputum C/S=Namal flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD \nClindamycin oral"}, {"month": "พ.ย. 68", "hn": "54260", "name": "นางกลั่น มูลมาตร", "age": 84.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "Ischemic stroke with Rt.hemiparesis gr.1", "bt": "36.7", "pr": "92", "rr": "20", "spo2": "99.0", "wbc": "7070", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + D5W100ml IV drip in 30 min Q 8 hr"}, {"month": "พ.ย. 68", "hn": "108700", "name": "ด.ช.กิติพงศ์ ประดับวงษ์", "age": 2.0, "age_grp": "เด็ก (<15 ปี)", "sex": "ชาย", "ud": "Case U/D TOF S/P Sx 3/11/2568", "bt": "39.0", "pr": "132", "rr": "44", "spo2": "68.0", "wbc": "14030", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "CEF-3  750 mg IV q 24 hr"}, {"month": "พ.ย. 68", "hn": "16038", "name": "นางบุ้น มณีรัตน์", "age": 83.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "HT", "bt": "37.1", "pr": "80", "rr": "20", "spo2": "98.0", "wbc": "4870", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "Fortum 2 gm iv q 8 hr.\nRoxythromycin oral*5 day"}, {"month": "พ.ย. 68", "hn": "58337", "name": "นางหนูนิล ป้องนาชัย", "age": 79.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "no U/D", "bt": "39.0", "pr": "120", "rr": "26", "spo2": "85.0", "wbc": "14850", "ett": 0, "refer": 0, "death": 1, "advice": 0, "improve": 0, "readmit": 1, "outcome": "Death", "los": 2.0, "cs": "H/C*II =NG 5 day\nSputum C/S=Pending", "atb": "Fortum 2 gm iv q 8 hr.\nClindamycin 600 mg iv q 8 hr"}, {"month": "พ.ย. 68", "hn": "9940", "name": "นายสำรอง ถุนพุฒดม", "age": 54.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "aortic aneurysm c aortic dissection s/p sx c AVR on warfarin, HT", "bt": "37.7", "pr": "110", "rr": "38", "spo2": "93.0", "wbc": "16260", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "H/C*II =NG 5 day\nSputum C/S=Namal flora", "atb": "Fortum 2 gm iv q 8 hr.\nClindamycin 600 mg iv q 8 hr"}, {"month": "พ.ย. 68", "hn": "16597", "name": "นายบัวสา สีทาแก", "age": 81.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "HT old CVA COPD", "bt": "38.1", "pr": "92", "rr": "28", "spo2": "85.0", "wbc": "11840", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 5.0, "cs": "H/C*II =NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD \nROXithromycin"}, {"month": "พ.ย. 68", "hn": "31135", "name": "นายจันทา บุญเลิศ", "age": 73.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "BPH", "bt": "36.7", "pr": "68", "rr": "22", "spo2": "96.0", "wbc": "7740", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + D5W100ml IV drip in 30 min Q 8 hr"}, {"month": "พ.ย. 68", "hn": "85191", "name": "นายบุญเฮ้า ปองไป", "age": 76.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "T2DM, HT, CKD3", "bt": "36.6", "pr": "104", "rr": "20", "spo2": "95.0", "wbc": "10750", "ett": 1, "refer": 1, "death": 0, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Refer", "los": 5.0, "cs": "H/C*II =NG 5 day\nSputum C/S: Pending", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push  OD \nClindamycin 600 mg iv q 8 hr"}, {"month": "พ.ย. 68", "hn": "16038", "name": "นางบุ้น มณีรัตน์", "age": 83.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "Adrenal insufficiency \n2.Essential hypertension", "bt": "37.1", "pr": "80", "rr": "20", "spo2": "98.0", "wbc": "4870", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 5.0, "cs": "H/C*II =NG 5 day\nSputum C/S: Few of candida albican", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 8 hr \nRoxythromycin oral"}, {"month": "พ.ย. 68", "hn": "48702", "name": "น.ส.หนูทิพย์ จันทะฆาตร", "age": 53.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "CKD5 no RRT plan palliative, DM HT DLP", "bt": "36.8", "pr": "96", "rr": "32", "spo2": "88.0", "wbc": "8640", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 5.0, "cs": "Sputum C/S = Normal flora\nH/C NG  5 day *II", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD \nROXithromycin oral"}, {"month": "พ.ย. 68", "hn": "8309", "name": "นางบุญตา สายสิงห์", "age": 91.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "DM T2 poor control HT DLP +-CKD3a", "bt": "36.8", "pr": "96", "rr": "20", "spo2": "98.0", "wbc": "7020", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 6.0, "cs": "H/C*II =NG 5 day\nSputum C/S=Namal flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + D5W100ml IV drip in 30 min Q 8 hr \nRoxythromycin oral"}, {"month": "พ.ย. 68", "hn": "57675", "name": "นายสมัย นิยม", "age": 76.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "BPH s/p TUPH 1 y", "bt": "37.8", "pr": "86", "rr": "20", "spo2": "99.0", "wbc": "12600", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 6.0, "cs": "H/C*II =Gram-negative bacilli\nSputum C/S ไม่ได้เก็บ", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD \nOseltamivir oral"}, {"month": "พ.ย. 68", "hn": "45630", "name": "นางสี เทพอินทร์ศร", "age": 87.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "T2DM", "bt": "37.1", "pr": "96", "rr": "22", "spo2": "98.0", "wbc": "ไม่ได้เจาะ Lab", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 5.0, "cs": "H/C*II =NG 5 day\nSputum C/S=Namal flora", "atb": "Meropenem inj. 1 g vial\nIV 1 gm ทุก 12 ชั่วโมง"}, {"month": "พ.ย. 68", "hn": "13974", "name": "นายแสน ชาวอุไร", "age": 81.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "COPD AE Old CVA, DLP parkinson \nOld pul TB ทานยา 9 เดือน ปี 64\nAF on Wafarin\nAlcoholic cirrhosis", "bt": "36.7", "pr": "140", "rr": "30", "spo2": "61.0", "wbc": "8780", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 2.0, "cs": "H/C*II =NG 5 day\nSputum C/S=Pending", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD"}, {"month": "พ.ย. 68", "hn": "60018", "name": "นายศรี ธงชัย", "age": 72.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "DM HT DLP CKD", "bt": "39.7", "pr": "136", "rr": "28", "spo2": "88.0", "wbc": "27680", "ett": 0, "refer": 0, "death": 1, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Death", "los": 4.0, "cs": "H/C*II =NG 5 day\nSputum C/S=Pending", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push  OD \nClindamycin 600 mg iv q 8 hr"}, {"month": "พ.ย. 68", "hn": "92160", "name": "ด.ช.ธนภัทร กล้าหาญ", "age": 8.0, "age_grp": "เด็ก (<15 ปี)", "sex": "ชาย", "ud": "no U/D", "bt": "37.2", "pr": "152", "rr": "28", "spo2": "99.0", "wbc": "8720", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "CEF-3 2 g IV q 24 hr + NSS 100 ml IV drip in 30 นาที\nOseltamivir 45 mg."}, {"month": "พ.ย. 68", "hn": "105790", "name": "ด.ญ.ปภัสสร แซ่สิม", "age": 3.0, "age_grp": "เด็ก (<15 ปี)", "sex": "หญิง", "ud": "no U/D", "bt": "37.0", "pr": "164", "rr": "40", "spo2": "95.0", "wbc": "5150", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "RSV+", "atb": ""}, {"month": "พ.ย. 68", "hn": "97611", "name": "ด.ช.ธนพล ศรีภา", "age": 6.0, "age_grp": "เด็ก (<15 ปี)", "sex": "ชาย", "ud": "no U/D", "bt": "36.7", "pr": "120", "rr": "26", "spo2": "97.0", "wbc": "6410", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 0, "readmit": 1, "outcome": "ไม่ระบุ", "los": 2.0, "cs": "", "atb": "CEF-3  1700 mg IV q 24 hr + NSS 100 ml IV drip in 30 นาท"}, {"month": "พ.ย. 68", "hn": "28604", "name": "นางลอน ใจเพียร", "age": 83.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "CA breast with lung metastasis with delirium\nHT DM DLP", "bt": "36.6", "pr": "72", "rr": "24", "spo2": "99.0", "wbc": "8960", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 9.0, "cs": "H/C*II =NG 1 day", "atb": "Ceftazidime 2 gm + SWI 10 mL IV q 12 hr\nClindamycin 600 mg iv q 8 hr"}, {"month": "พ.ย. 68", "hn": "24435", "name": "นายเสริมชาติ เสริมศรี", "age": 67.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "Scleroderma", "bt": "36.0", "pr": "79", "rr": "20", "spo2": "95.0", "wbc": "8520", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 1.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "Oseltamivir"}, {"month": "พ.ย. 68", "hn": "81730", "name": "นางแก่น ชัยสมบัติ", "age": 99.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "DM, HT,DLP", "bt": "37.3", "pr": "108", "rr": "22", "spo2": "91.0", "wbc": "ไม่ได้เจาะ Lab", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 1.0, "cs": "Sputum C/S:P.aeruginosa MDR and K.pneumoniae CRE/MDR \nรพท.นภ.", "atb": "oseltamivir 5 days off 3/11/68\n- ceftriaxone 30/10/68-3/11/68\n- Azithromycin 5 days off 3/11/68\n- Meropenem/colistin off"}, {"month": "พ.ย. 68", "hn": "12065", "name": "นายกิติชัย แก้วมาตย", "age": 29.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "Traumatic brain injury s/p sx status bedridden\non TT, on NG", "bt": "36.5", "pr": "58", "rr": "22", "spo2": "95.0", "wbc": "5480", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "sputum C/S: P.aero", "atb": "on ceftazidime IVstart 10/1/68-now\nvanco IV start 14/11/68-now"}, {"month": "พ.ย. 68", "hn": "30168", "name": "นางเสาร์ มาพลับ", "age": 71.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "HT, Asthma", "bt": "36.7", "pr": "76", "rr": "20", "spo2": "", "wbc": "3080", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "sputum C/S: K.Pneumoniae", "atb": "1.Fortum 2 gm IV q 8 hr +Clinda 60 mg IV q 8 hr (31/10/68-4/11/68)\n2.Meropenem 2 g IV stat,then 1 gm IV q 8 hr (4-17/11/68)\n3.Colistin 300 mg IVstat, then 150 mg IV q 12 hr (6-20/11/68)"}, {"month": "พ.ย. 68", "hn": "48787", "name": "นางจรัสศรี บุญธรรม", "age": 43.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "no U/D", "bt": "37.3", "pr": "84", "rr": "24", "spo2": "99.0", "wbc": "7270", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 2.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "Oseltamivir 75 mg 1*2*5day"}, {"month": "พ.ย. 68", "hn": "89423", "name": "ด.ช.ชัยมงคล ยำกา", "age": 10.0, "age_grp": "เด็ก (<15 ปี)", "sex": "ชาย", "ud": "no U/D", "bt": "37.0", "pr": "149", "rr": "28", "spo2": "95.0", "wbc": "10560", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 2.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "Oseltamivir"}, {"month": "พ.ย. 68", "hn": "8634", "name": "น.ส.บัวศรี แก้วลา", "age": 63.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "ICH pressure sore gr.2", "bt": "36.5", "pr": "70", "rr": "20", "spo2": "99.0", "wbc": "8070", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "H/C*II =NG 5 day\nSputum C/S=Protous milabilis CRE", "atb": "Fortum 2 gm iv q 8 hr.\nClindamycin 600 mg iv q 8 hr"}, {"month": "พ.ย. 68", "hn": "104583", "name": "นายกฤษฏา นาหมื่นหงษ์", "age": 30.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "no U/D", "bt": "38.0", "pr": "150", "rr": "36", "spo2": "78.0", "wbc": "10600", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 2.0, "cs": "H/C*II =NG 5 day\nSputum C/S=Namal flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "พ.ย. 68", "hn": "66602", "name": "นายเกรียงศักดิ์ หงษ์สีทอง", "age": 66.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "DM HT AKI", "bt": "36.6", "pr": "70", "rr": "28", "spo2": "91.0", "wbc": "11790", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "H/C*II =NG 5 day\nSputum C/S=Namal flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "ธ.ค. 68", "hn": "16269", "name": "นางสมพิศ สุปัญญา", "age": 80.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "no U/D", "bt": "37.2", "pr": "104", "rr": "20", "spo2": "98", "wbc": "7770", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 1.0, "cs": "H/C*II =NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD"}, {"month": "ธ.ค. 68", "hn": "50361", "name": "นายชายแดน ศรียะ", "age": 68.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "DM HT", "bt": "38.2", "pr": "103", "rr": "40", "spo2": "90", "wbc": "23950", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "H/C*II =NG 5 day\nSputum C/S=Namal flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "ธ.ค. 68", "hn": "85191", "name": "นายบุญเฮ้า ปองไป", "age": 76.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "CKD3, T2DM, HT", "bt": "36.1", "pr": "84", "rr": "22", "spo2": "92", "wbc": "9150", "ett": 1, "refer": 1, "death": 0, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Refer", "los": 3.0, "cs": "H/C ขวด 1 gram positive cocci \nH/C ขวด 2 =NG 5 day\nSputum C/S=A.baum CPO/MDR", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push  OD \nClindamycin 600 mg iv q 8 hr"}, {"month": "ธ.ค. 68", "hn": "12736", "name": "นางสำรอง ไชยโย", "age": 86.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "DM /DLP", "bt": "37.8", "pr": "84", "rr": "26", "spo2": "96", "wbc": "10500", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 6.0, "cs": "H/C*II =NG 5 day", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push  OD \nClindamycin 600 mg iv q 8 hr"}, {"month": "ธ.ค. 68", "hn": "65851", "name": "นายธนาธร ชุมคำ", "age": 17.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "no U/D", "bt": "39.0", "pr": "118", "rr": "34", "spo2": "99", "wbc": "11220", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 5.0, "cs": "H/C*II =NG 5 day\nSputum C/S=Namal flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + D5W100ml IV drip in 30 min Q 8 hr \nRoxythromycin oral"}, {"month": "ธ.ค. 68", "hn": "90861", "name": "ด.ช.ณัฐพล สาป้อง", "age": 8.0, "age_grp": "เด็ก (<15 ปี)", "sex": "ชาย", "ud": "no U/D", "bt": "38.0", "pr": "140", "rr": "38", "spo2": "93", "wbc": "9880", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "H/C*I =NG 5 day\nSputum C/S=Namal flora", "atb": "ERYTHROMYCIN oral\nCeftriaxone 2 g+ NSS100ml IV drip in 30 min OD"}, {"month": "ธ.ค. 68", "hn": "12065", "name": "นายกิติชัย แก้วมาตย์", "age": 29.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "Traumatic brain injury s/p sx status bedridden on TT, on NG", "bt": "36.7", "pr": "55", "rr": "36", "spo2": "99", "wbc": "5130", "ett": 1, "refer": 1, "death": 0, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Refer", "los": 3.0, "cs": "H/C*II =NG 5 day\nSputum C/S=Klebsilla pneumoniae ssp pneumoniae CPO MDR CRE", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push q 8 hr.\nClindamycin 600 mg iv q 8 hr"}, {"month": "ธ.ค. 68", "hn": "45630", "name": "นางสี เทพอินทร์ศร", "age": 87.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "DM HT DLP", "bt": "36.8", "pr": "126", "rr": "40", "spo2": "84", "wbc": "12560", "ett": 0, "refer": 0, "death": 1, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Death", "los": 1.0, "cs": "H/C*II =NG 5 day", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push q 8 hr."}, {"month": "ธ.ค. 68", "hn": "73769", "name": "น.ส.ถวิล แก้วอุดร", "age": 64.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "no U/D", "bt": "38.5", "pr": "109", "rr": "32", "spo2": "93", "wbc": "9090", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "H/C*II =NG 5 day", "atb": "CEF-3 2 g IV q 24 hr + NSS 100 ml IV drip in 30 นาที\nOseltamivir 75 mg."}, {"month": "ธ.ค. 68", "hn": "111195", "name": "นายปิยะพล พุฒทรง", "age": 55.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "DM HT DLP ขาดยา", "bt": "36.7", "pr": "130", "rr": "20", "spo2": "99", "wbc": "34030", "ett": 0, "refer": 1, "death": 0, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Refer", "los": 13.0, "cs": "H/C*II =NG 5 day", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push  OD \nClindamycin 600 mg iv q 8 hr"}, {"month": "ธ.ค. 68", "hn": "45795", "name": "นายนคร วิลัยหล้า", "age": 52.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "no U/D **มีประวิติสูบกัญชาเป็นประจำ", "bt": "39.0", "pr": "104", "rr": "22", "spo2": "98", "wbc": "12700", "ett": 1, "refer": 1, "death": 0, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Refer", "los": 11.0, "cs": "H/C*II = Streptococcus intermedius©*2 ขวด 17/12/68\nH/C*II =NG 5 day 24/12/68\nSputum C/S=Numerous yeast not C. albicans", "atb": "cefteri 17-20/12/68\nFortum 20-25/12\nmero 25/12-now"}, {"month": "ธ.ค. 68", "hn": "33329", "name": "นายสุดใจ ศรีลานุพันธ์", "age": 87.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "no U/D", "bt": "38.7", "pr": "98", "rr": "24", "spo2": "89", "wbc": "10030", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 5.0, "cs": "H/C*I =NG 5 day\nSputum C/S=Rare of C. albicans", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD"}, {"month": "ม.ค. 69", "hn": "54646", "name": "นายประดิษฐ์ ศรียอด", "age": 66.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "HT, Active TB c pleural effusion", "bt": "37.2", "pr": "84", "rr": "18", "spo2": "92", "wbc": "4180", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 13.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 12 hr"}, {"month": "ม.ค. 69", "hn": "24157", "name": "นางแสงจันทร์ อุตรศรี", "age": 70.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "asthma", "bt": "38.3", "pr": "126", "rr": "28", "spo2": "89", "wbc": "24150", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 9.0, "cs": "sputum : Rare of Canida albican\nH/C*2 : NG 5 Day", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 8 hr \n ROXithromycin 150 mg. เม็ด [B]\nรับประทาน ครั้งละ 1 เม็ด วันละ 2 เวลา ก่อนอาหาร เช้า-เย็น 5 วัน"}, {"month": "ม.ค. 69", "hn": "22036", "name": "นางปัน สร้อยเสนา", "age": 54.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "First diagnosis of DM type II  and hyperlipidemia", "bt": "36.6", "pr": "118", "rr": "24", "spo2": "91", "wbc": "7860", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 11.0, "cs": "Sputum c/s = Narmol flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "ม.ค. 69", "hn": "85693", "name": "นางเขียว สุขแสง", "age": 58.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "DMT2, HT, DLP, ESRD, anemia", "bt": "37.0", "pr": "80", "rr": "20", "spo2": "98", "wbc": "14320", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 6.0, "cs": "H/C: NG\nSputum c/s =เก็บไม่ได้", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 8 hr \n ROXithromycin 150 mg. เม็ด [B]\nรับประทาน ครั้งละ 1 เม็ด วันละ 2 เวลา ก่อนอาหาร เช้า-เย็น 5 วัน"}, {"month": "ม.ค. 69", "hn": "87248", "name": "นางคำคลอน หมื่นชนะ", "age": 67.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "Anemia of CKD, T2DM, HT, DLP, CKD5 no plan RRT", "bt": "39.9", "pr": "94", "rr": "26", "spo2": "94", "wbc": "1370", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "H/C*2 : NG 5 Day", "atb": "fortum 2 gm iv q 24 hr\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr\nOseltamivir 75 mg แค็บซูล \nรับประทาน ครั้งละ 1 เม็ด วันละ 2 เวลา หลังอาหาร  เช้า - เย็น"}, {"month": "ม.ค. 69", "hn": "109147", "name": "นายสุขศาลา ดอนเปตรง", "age": 52.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "pericardial effusion with pulmonary congestion", "bt": "36.2", "pr": "90", "rr": "26", "spo2": "80", "wbc": "13920", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "Sputum c/s = Narmol flora\nH/C*2 : NG 5 Day", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 8 hr \nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "ม.ค. 69", "hn": "55212", "name": "น.ส.ประชัน สุพรรณคำ", "age": 49.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "no U/D", "bt": "39.4", "pr": "104", "rr": "20", "spo2": "98", "wbc": "5250", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 5.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "CEF-3 2 g IV q 24 hr + NSS 100 ml IV drip in 30 นาที\nOseltamivir 75 mg."}, {"month": "ม.ค. 69", "hn": "40882", "name": "นายทองพูล อำมาตย์หิน", "age": 64.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "#Ischemic stroke with PRES\n# Anemia of chronic disease ; Hct 23 > 29\n# CA Colon plan หาวัน CMT\n# HTN\n# Bacterial pneumonia due to A.baum\n# UTI due to E.coli", "bt": "36.9", "pr": "84", "rr": "20", "spo2": "99", "wbc": "11990", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 5.0, "cs": "Sputum c/s =Acinetobacter baumanii (CPO)\nH/C*2 : NG 5 Day", "atb": "Meropenem 1gm + NSS 100 ml IV Drip in 3 Hr Q 8 hr"}, {"month": "ม.ค. 69", "hn": "42024", "name": "นางไมล์ ศรีฐาน", "age": 82.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "DM HT DLP CKD3", "bt": "39.2", "pr": "132", "rr": "24", "spo2": "95", "wbc": "9250", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "Sputum c/s = Narmol flora\nH/C*2 : NG 5 Day", "atb": "CEF-3 2 g IV q 24 hr + NSS 100 iv OD\nROXithromycin 150 mg. เม็ด [B]\nรับประทาน ครั้งละ 1 เม็ด วันละ 2 เวลา ก่อนอาหาร เช้า-เย็น 5 วัน"}, {"month": "ม.ค. 69", "hn": "111210", "name": "ด.ช.พรพิพัศ เลิศสกุล", "age": 12.0, "age_grp": "เด็ก (<15 ปี)", "sex": "ชาย", "ud": "1. C4-5 facet subluxation with complete cord injury s/P PI C3-6\n2. Rt.SDH fronto-parietal with skull fracture\n3. Post-traumatic epilepsy\n4. DRESS syndrome fron dilantin\n5. HAP/VAP", "bt": "38.6", "pr": "168", "rr": "32", "spo2": "100", "wbc": "13950", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 15.0, "cs": "H/C day 5 = No growth  ทั้ง 2 ขวด\nSputum c/s = Klebsiellar pneumoniae spp. pneumoniae", "atb": "Meropenem inj. 1 g vial \n2 gm + NSS 100 ml stat IV then 1 gm IV Drip in 3 Hr Q 8 hr.-Off\nCeftazidime 2 gm + SWI 10 mL IV Slowly push Q 8 hr"}, {"month": "ม.ค. 69", "hn": "71073", "name": "นายอรรถพล สีนาม", "age": 16.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "Thalassemia c anemic symptom", "bt": "38.2", "pr": "132", "rr": "30", "spo2": "99", "wbc": "13140", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 9.0, "cs": "Sputum c/s = Narmol flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "ม.ค. 69", "hn": "46989", "name": "นางสุมาลี บัวบง", "age": 95.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "HT, CKD3, old CVA", "bt": "36.5", "pr": "84", "rr": "24", "spo2": "97", "wbc": "5260", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 9.0, "cs": "Sputum c/s = Narmol flora\nH/C*2 : NG 5 Day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "ม.ค. 69", "hn": "111991", "name": "นางบุญฮอง ประสระสมมูล", "age": 62.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "HT", "bt": "36.9", "pr": "104", "rr": "22", "spo2": "96", "wbc": "16280", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 8.0, "cs": "Sputum c/s = Narmol flora\nH/C*2 : NG 5 Day", "atb": "cefTRIAXoneb 2 g + NSS 100 ml IV drip in 30 นาที Q 24 hr.\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "ก.พ. 69", "hn": "44639", "name": "นายฉัตรชัย ภูเงิน", "age": 29.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "VP", "bt": "37.8", "pr": "102", "rr": "24", "spo2": "99", "wbc": "4030", "ett": 0, "refer": 0, "death": 1, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Death", "los": 7.0, "cs": "H/C*2 : NG 5 Day\nSputum C/S : A.baum (CPO)(MDR)", "atb": "Tazocin 2.25 g IV q 6 hr"}, {"month": "ก.พ. 69", "hn": "60746", "name": "นายบวร พิมพ์โคตร", "age": 74.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "HT, DLP, DM", "bt": "36.7", "pr": "64", "rr": "24", "spo2": "77", "wbc": "ไม่ได้ตรวจ CBC", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 7.0, "cs": "sputum : MDR K.pneumo S genta 27/12\nH/C*2 : NG 5 Day", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 12 hr -off \nGENTAMICIN 180 mg IV Drip in 1 hr Q 48 Hr\nClindamycin600mg + D5W100ml IV drip in 30 min Q 8 hr"}, {"month": "ก.พ. 69", "hn": "28590", "name": "นางเขียน เพียชิน", "age": 94.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "T2DM DLP HT", "bt": "37.9", "pr": "62", "rr": "34", "spo2": "94", "wbc": "6830", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 4.0, "cs": "sputum : MDR K.pneumo S genta 27/12\nH/C*2 : NG 5 Day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "ก.พ. 69", "hn": "52728", "name": "นางตา แสนเห็มทอง", "age": 91.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "T2DM, HT, CKD3", "bt": "39.6", "pr": "62", "rr": "24", "spo2": "97", "wbc": "17890", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 6.0, "cs": "H/C day 5 = No growth  ทั้ง 3 ขวด\n Sputum c/s = Numerous of Staphylococus aureus", "atb": "cefTRIAXoneb 2 g + NSS 100 ml IV drip in 30 นาที Q 24 hr.->off\nfortum 2 gm iv q 12 hr\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "ก.พ. 69", "hn": "903", "name": "นายคำแพง ศรีวงษ์รักษ์", "age": 94.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "HT, CKD3", "bt": "37.3", "pr": "70", "rr": "20", "spo2": "88", "wbc": "11950", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 6.0, "cs": "Sputum C/S: K.pneumoniae pneumonia", "atb": "cefTRIAXone  2 g + NSS 100 ml IV drip in 30 นาที Q 24 hr->off Ceftazidime 2 gm IV Slowly push Q 12 hr\nClindamycin 600 mg + D5W100ml IV drip in 30 min Q 8 hr"}, {"month": "ก.พ. 69", "hn": "4706", "name": "นางเดือน บึงกลาง", "age": 74.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "CVST, AF", "bt": "38.0", "pr": "109", "rr": "30", "spo2": "95", "wbc": "6930", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 5.0, "cs": "UC 29/1/2569 : Klebsiella pneumoniae spp._ESBL", "atb": "amikacin 750 mg IV OD"}, {"month": "ก.พ. 69", "hn": "99985", "name": "ด.ญ.ชญานิน พิมพ์โคตร", "age": 4.0, "age_grp": "เด็ก (<15 ปี)", "sex": "หญิง", "ud": "no U/D", "bt": "36.7", "pr": "146", "rr": "40", "spo2": "96", "wbc": "13680", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 4.0, "cs": "H/C day 5 = No growth  1 ขวด", "atb": "cefTRIAXone IV 1 กรัม OD\nERYTHROMYCIN"}, {"month": "ก.พ. 69", "hn": "70803", "name": "นายสุรีย์ บุตรดี", "age": 73.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "HT, gout, old pulm TB (tx ครบ 6/10/2568)", "bt": "36.7", "pr": "170", "rr": "40", "spo2": "94", "wbc": "15700", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 5.0, "cs": "H/C day 5 = No growth  ทั้ง 2 ขวด\nSputum c/s = Narmol flora", "atb": "ไม่ได้ Tx.ATB \nStart Anti-TB 13/2/69"}, {"month": "ก.พ. 69", "hn": "97984", "name": "ด.ช.อิทธิกร นามจตุรัส", "age": 5.0, "age_grp": "เด็ก (<15 ปี)", "sex": "ชาย", "ud": "no U/D", "bt": "36.5", "pr": "114", "rr": "40", "spo2": "90", "wbc": "10010", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 9.0, "cs": "H/C day 5 = No growth  1 ขวด", "atb": "cefTRIAXone 1 g + NSS 100 ml IV drip in 30 นาที Q 24 hr\nERYTHROMYCIN"}, {"month": "ก.พ. 69", "hn": "24080", "name": "นางทอง บุญปก", "age": 63.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "#UTI\n# AF with embolic stroke ; on warfarin\n# Pressure ulcer gr 1 at coccyx\n# T2DM with history of DKA", "bt": "39.7", "pr": "76", "rr": "28", "spo2": "94", "wbc": "3670", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 10.0, "cs": "H/C day 5 = No growth  ทั้ง 2 ขวด\nไม่มีผล Spurum C/S", "atb": "TAZOCIN 4.5 gm IV Q 6hr."}, {"month": "ก.พ. 69", "hn": "21135", "name": "นายคาน อุตรสี", "age": 87.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "Alzheimer disease F/U psychi NBH", "bt": "36.5", "pr": "82", "rr": "20", "spo2": "88", "wbc": "4920", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 10.0, "cs": "H/C day 5 = No growth  ทั้ง 2 ขวด\nSputum c/s = Narmol flora", "atb": "cefTRIAXoneb 2 g + NSS 100 ml IV drip in 30 นาที Q 24 hr.->off\nfortum 2 gm iv q 12 hr\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "ก.พ. 69", "hn": "63327", "name": "นายจรัส สอนคำ", "age": 81.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "#Old CVA\n#DM\n#Delirium", "bt": "39.2", "pr": "54", "rr": "40", "spo2": "72", "wbc": "6320", "ett": 0, "refer": 0, "death": 1, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Death", "los": 3.0, "cs": "H/C day 5 = No growth  ทั้ง 2 ขวด\nSputum c/s = Klebsiellar pneumoniae spp pneumoniae (CRE)(MDR)", "atb": "cefTRIAXoneb 2 g + NSS 100 ml IV drip in 30 นาที Q 24 hr.->off\nfortum 2 gm iv q 12 hr\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "ก.พ. 69", "hn": "67612", "name": "นายถาวร จิตสม", "age": 58.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "no U/D", "bt": "36.7", "pr": "107", "rr": "20", "spo2": "99", "wbc": "22120", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 4.0, "cs": "H/C day 5 = No growth  ทั้ง 2 ขวด\nSputum c/s = Narmol flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "ก.พ. 69", "hn": "109147", "name": "นายสุขศาลา ดอนเปตรง", "age": 52.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "pericardial effusion with pulmonary congestion", "bt": "36.6", "pr": "112", "rr": "40", "spo2": "70", "wbc": "18220", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 4.0, "cs": "H/C day 5 = No growth  ทั้ง 2 ขวด\nSputum c/s = Narmol flora", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 8 hr"}, {"month": "ก.พ. 69", "hn": "109147", "name": "นายสุขศาลา ดอนเปตรง", "age": 52.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "pericardial effusion with pulmonary congestion", "bt": "36.2", "pr": "90", "rr": "36", "spo2": "80", "wbc": "13920", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 1, "outcome": "D/C Advice again", "los": 7.0, "cs": "H/C day 5 = No growth  ทั้ง 2 ขวด\nSputum c/s = Narmol flora", "atb": "fortum 2 gm iv q 12 hr\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "ก.พ. 69", "hn": "46756", "name": "นายวันดี ชุมคำ", "age": 82.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "COPD, DLP", "bt": "39.2", "pr": "100", "rr": "22", "spo2": "84", "wbc": "5890", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 12.0, "cs": "H/C day 5 = No growth  ทั้ง 2 ขวด\nSputum c/s = Klebsiellar pneumoniae spp pneumoniae(CPO) (CRE)(MDR)", "atb": "cefTRIAXoneb 2 g + NSS 100 ml IV drip in 30 นาที Q 24 hr.->off\nfortum 2 gm iv q 12 hr\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "ก.พ. 69", "hn": "33373", "name": "นายสะอาด คนกลาง", "age": 72.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "HT, gout", "bt": "36.5", "pr": "62", "rr": "28", "spo2": "97", "wbc": "9440", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 4.0, "cs": "H/C day 5 = No growth  ทั้ง 2 ขวด", "atb": "CEF-3 2 g IV q 24 hr + NSS 100 ml IV drip in 30 นาที\nOseltamivir 75 mg."}, {"month": "เม.ย. 69", "hn": "62437", "name": "นายสุวรรณ เจ็กภา", "age": 68.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "no u/d", "bt": "36.5", "pr": "68", "rr": "20", "spo2": "95", "wbc": "9570", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 5.0, "cs": "Sputum c/s = Narmol flora\nH/C*2 : ไม่ออกผล", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "เม.ย. 69", "hn": "52112", "name": "น.ส.ถาวร แพนไพสงค์", "age": 53.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "no u/d", "bt": "36.6", "pr": "62", "rr": "22", "spo2": "97", "wbc": "13480", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 6.0, "cs": "sputum c/s - Streptococcus pneumoniae\nUTI - U/C : Enterococcus faecalis\nH/C*2 : NG 5 day", "atb": "VANCOMYCIN inj. 500 MG Vial\n1 g IV q12hr"}, {"month": "เม.ย. 69", "hn": "37626", "name": "นางบุญเลี้ยง คุณนาม", "age": 75.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "HT", "bt": "36.7", "pr": "106", "rr": "20", "spo2": "98", "wbc": "16650", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "Sputum c/s = Narmol flora", "atb": "cefTRIAXone (CEF-3) 1 g. Vial [B]\nIV 2 กรัม วันละ 1 ครั้ง \nROXithromycin 150 mg. รับประทาน ครั้งละ      1     เม็ด วันละ 2 เวลา ก่อนอาหาร เช้า-เย็น"}, {"month": "เม.ย. 69", "hn": "21378", "name": "นางหนูแดง บับพาวันดี", "age": 66.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "liver abscess c ruptured collection \ns/p PCD rt chest 5-10/03/69 , revised 10-13/03/69\nคาสาย F/U IVR Body อ.เชียวชาญ", "bt": "37.7", "pr": "86", "rr": "24", "spo2": "82", "wbc": "7500", "ett": 0, "refer": 1, "death": 0, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Refer", "los": 16.0, "cs": "H/C : Klebsilla pneumonae*2 ขวด", "atb": "Meropenem inj. 1 g vial >1 gm + NSS 100 ml IV Drip in 3 Hr Q 8 hr ครบ 6 wk"}, {"month": "เม.ย. 69", "hn": "5495", "name": "นางสีดา ชัยเพชร", "age": 85.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "Asthma , Old  pulm TB", "bt": "38.2", "pr": "106", "rr": "32", "spo2": "86", "wbc": "11100", "ett": 0, "refer": 0, "death": 1, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Death", "los": 8.0, "cs": "sputum c/s - Klebsiella pneumoniae\nH/C*2 : NG 5 day", "atb": "Cef-3 ->Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 8 hr \n ROXithromycin 150 mg. เม็ด [B]\nรับประทาน ครั้งละ 1 เม็ด วันละ 2 เวลา ก่อนอาหาร เช้า-เย็น 5 วัน"}, {"month": "เม.ย. 69", "hn": "68476", "name": "นายจ่อย จันทรนิน", "age": 59.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "no u/d", "bt": "38.0", "pr": "92", "rr": "22", "spo2": "98", "wbc": "11150", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 0, "readmit": 0, "outcome": "ไม่ระบุ", "los": 9.0, "cs": "sputum c/s - Candida albican\nH/C*2 : NG 5 day", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 8 hr \nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "เม.ย. 69", "hn": "109008", "name": "นายชลิต ธงชัย", "age": 62.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "no u/d", "bt": "3.8", "pr": "122", "rr": "32", "spo2": "51", "wbc": "8540", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 13.0, "cs": "sputum c/s - Pseudomonas aruginosa (CPO)(MDR)\nH/C*2 : NG 5 day", "atb": "Cef-3 ->Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 8 hr \n ROXithromycin 150 mg. เม็ด [B]\nรับประทาน ครั้งละ 1 เม็ด วันละ 2 เวลา ก่อนอาหาร เช้า-เย็น 5 วัน"}, {"month": "เม.ย. 69", "hn": "72126", "name": "นายหนูเพียร พรมราช", "age": 76.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "COPD", "bt": "39.0", "pr": "108", "rr": "32", "spo2": "98", "wbc": "19710", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "sputum c/s - Klebsiella pneuoniae ssp.pneumoniae (producing ESBL)\nH/C*2 : NG 5 day", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 8 hrs"}, {"month": "เม.ย. 69", "hn": "13134", "name": "น.ส.สุทธิยา เพ็งพิทักษ์", "age": 47.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "DM  , HT  , DLP , Epilepsy", "bt": "37.2", "pr": "100", "rr": "22", "spo2": "85", "wbc": "9660", "ett": 1, "refer": 1, "death": 0, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Refer", "los": 4.0, "cs": "H/C*2 : NG 5 day", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 8 hrs-> Meropenem inj. 1 g vial \n1 gm + NSS 100 ml IV Drip in 3 Hr Q 8 hr"}, {"month": "เม.ย. 69", "hn": "112544", "name": "นายสุรินทร์ สาครขันธ์", "age": 50.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "MSM\nPast HX .25 y full tx. TB", "bt": "37.6", "pr": "114", "rr": "30", "spo2": "87", "wbc": "6750", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "Sputum c/s = Narmol flora\nH/C*2 : NG 5 day", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 8 hr \nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "เม.ย. 69", "hn": "43427", "name": "น.ส.ทองจันทร์ อินนา", "age": 62.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "Asthma , DM, DLP", "bt": "36.5", "pr": "126", "rr": "22", "spo2": "98", "wbc": "26920", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "Sputum c/s = Narmol flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "เม.ย. 69", "hn": "4706", "name": "นางเดือน บึงกลาง", "age": 75.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "AF, HT", "bt": "39.2", "pr": "118", "rr": "24", "spo2": "96", "wbc": "8110", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 14.0, "cs": "pus C/S  A.baumanii int levoflo\nsputum E.coli CRE  sen mero\n Urine  C/S ขึ้น Enterococcus durans  (VRE) และ Pseudomonas aeruginosa  \nH/C*2 : NG 5 day", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 8 hr \nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr\noff Fortum+Clinda 5/4/69\nStart ] Meropenem inj. 1 g vial\n2 gm + NSS 100 ml IV Drip in 3 Hr Q 8 hr\nLevofloxacin [DUE] 500 M.G tablet\nรับประทานครั้งละ 1 เม็ดครึ่ง  วันละ 1 ครั้ง หลังอาหารเช้า  x 7 days"}, {"month": "เม.ย. 69", "hn": "13156", "name": "นางวัน จาวใจเด็จ", "age": 95.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "AAA  s/p  Sx   , HT  , DLP", "bt": "37.8", "pr": "94", "rr": "20", "spo2": "91", "wbc": "5840", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 6.0, "cs": "H/C*2 : NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "เม.ย. 69", "hn": "6012", "name": "นางศรีจันทร์ เพ่งพินิจ", "age": 76.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "1.Diabetic mellitus typeII\nwith  renal and retinopathy  \n2.Hypertension \n3.Hyperlipidemia \n4.Chronic kidney disease stage III \n5.moderate NPDR", "bt": "36.7", "pr": "79", "rr": "20", "spo2": "91", "wbc": "23920", "ett": 0, "refer": 0, "death": 1, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Death", "los": 9.0, "cs": "H/C*2 : NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD->Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 24 hr \nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "เม.ย. 69", "hn": "48021", "name": "นายเลื่อน ตาวงษา", "age": 79.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "BPH", "bt": "38.8", "pr": "10", "rr": "28", "spo2": "91", "wbc": "13390", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 2.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "เม.ย. 69", "hn": "13552", "name": "นายหนูพันธ์ โพธิสิทธิ์", "age": 60.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "no u/d", "bt": "37.1", "pr": "88", "rr": "22", "spo2": "98", "wbc": "4470", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "พ.ค. 69", "hn": "42428", "name": "นางคำพอง ถากา", "age": 77.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "T2DM, old ischemic stroke", "bt": "39.3", "pr": "128", "rr": "26", "spo2": "98", "wbc": "20810", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 6.0, "cs": "Sputum c/s = Numerous of Providencia rettgeri(CRE)(MDR)\nH/C*2 : NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD->Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 24 hr \nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "พ.ค. 69", "hn": "111828", "name": "ด.ช.ธนัชพล พรมมา", "age": 0.7, "age_grp": "เด็ก (<15 ปี)", "sex": "ชาย", "ud": "no U/D", "bt": "36.7", "pr": "124", "rr": "26", "spo2": "97", "wbc": "9150", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 6.0, "cs": "H/C*1 : NG 5 day", "atb": "cefTRIAXone 500 mg + NSS 50 ml IV drip in 30 นาที Q 24 hr"}, {"month": "พ.ค. 69", "hn": "2119", "name": "นางแก่น ศรีละมัย", "age": 87.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "Old CVA DM HT", "bt": "36.4", "pr": "70", "rr": "28", "spo2": "89", "wbc": "14210", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 4.0, "cs": "H/C*2 : NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD->Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 24 hr \nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "พ.ค. 69", "hn": "79065", "name": "นายอภิวัฒน์ อุ่นศรีเพ็ง", "age": 51.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "no U/D", "bt": "36.9", "pr": "73", "rr": "22", "spo2": "95", "wbc": "11530", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 9.0, "cs": "Sputum C/S :A.baum  pneumonia 28/4/2569", "atb": "Meropenem inj. 1 g vial\n1 gm + NSS 100 ml IV Drip in 3 Hr Q 8 hr"}, {"month": "พ.ค. 69", "hn": "39319", "name": "นายบุญ ภูตานันท์", "age": 66.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "Pulmonary TB smear + with bacterial pneumonia ontop\n# HT", "bt": "37.9", "pr": "98", "rr": "22", "spo2": "92", "wbc": "16430", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 8.0, "cs": "Sputum c/s = Narmol flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "พ.ค. 69", "hn": "6001", "name": "นายบุญเหลือ ชัยเพชร", "age": 65.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "no U/D", "bt": "38.5", "pr": "96", "rr": "38", "spo2": "91", "wbc": "14110", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "Sputum c/s = Narmol flora\nH/C*2 : NG 5 day", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 8 hr \n ROXithromycin 150 mg. เม็ด [B]\nรับประทาน ครั้งละ 1 เม็ด วันละ 2 เวลา ก่อนอาหาร เช้า-เย็น 5 วัน"}, {"month": "พ.ค. 69", "hn": "110647", "name": "ด.ช.ณัฐวรรธน์ แก่นสม", "age": 1.8, "age_grp": "เด็ก (<15 ปี)", "sex": "ชาย", "ud": "no U/D", "bt": "38.0", "pr": "107", "rr": "68", "spo2": "95", "wbc": "15910", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "H/C*1 : NG 5 day", "atb": "cefTRIAXone850 mg + NSS 50 ml IV drip in 30 นาที Q 24 hr"}, {"month": "พ.ค. 69", "hn": "10151", "name": "นายแดง เสนคำ", "age": 74.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "pakinson", "bt": "38.5", "pr": "96", "rr": "32", "spo2": "90", "wbc": "12450", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 12.0, "cs": "Sputum c/s = A.baum MDR\nH/C*2 : NG 5 day", "atb": "Cef-3 Off -> ciprofloxacin ( 200 mg/100 ml) 400 mg IV q 12 hr. \nClindamycin 600 mg iv q 8 hr"}, {"month": "พ.ค. 69", "hn": "85881", "name": "นายบัวลา ศิริกัญญา", "age": 83.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "BPH, anemia, HT", "bt": "38.4", "pr": "130", "rr": "32", "spo2": "74", "wbc": "14890", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "H/C*2 : NG 5 day", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 12 hr \nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "พ.ค. 69", "hn": "91475", "name": "นายจำนงค์ บุญใหญ่", "age": 59.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "Schizophrenia", "bt": "36.5", "pr": "53", "rr": "20", "spo2": "97", "wbc": "7370", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "Augmentin 1.2 g IV q 8 hr"}, {"month": "พ.ค. 69", "hn": "16597", "name": "นายบัวสา สีทาแก", "age": 82.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "#COPD with AE \n#DM HT\n#Delirium", "bt": "38.5", "pr": "96", "rr": "32", "spo2": "93", "wbc": "14570", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "H/C*2 : NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "พ.ค. 69", "hn": "5465", "name": "นายสกล ศรีคำม้วน", "age": 80.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "HT, lymphoma, brain tumor", "bt": "37.4", "pr": "90", "rr": "22", "spo2": "95", "wbc": "10600", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 3.0, "cs": "Sputum c/s = Klebsiella pneumoniae\nH/C*2 : NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "พ.ค. 69", "hn": "15804", "name": "นายชัยยศ ศิลาวงษ์", "age": 77.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "DM, HT, DLP, old CVA", "bt": "39.3", "pr": "108", "rr": "24", "spo2": "90", "wbc": "9370", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 5.0, "cs": "Sputum c/s = เก็บไม่ได้\nH/C*2 : E.coli © * 2 ขวด", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "พ.ค. 69", "hn": "2892", "name": "นายวิเชียร คุณเศษ", "age": 65.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "alcohol DCM with chronic HF\n#HT\n#status bed ridden", "bt": "37.7", "pr": "91", "rr": "30", "spo2": "92", "wbc": "35130", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 6.0, "cs": "Sputum C/S : Klebsiella pneumoniae (CRE) \nH/C*2 : NG 5 day", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push q 12 hr\nClindamycin600mg + D5W100ml IV drip in 30 min Q 8 hr"}, {"month": "พ.ค. 69", "hn": "40810", "name": "นายสุรัตน์ ลาดนาวี", "age": 82.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "ACS", "bt": "36.7", "pr": "84", "rr": "20", "spo2": "89", "wbc": "18430", "ett": 0, "refer": 1, "death": 0, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Refer", "los": 7.0, "cs": "H/C*2 : NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "พ.ค. 69", "hn": "44443", "name": "นางทองสา สุวรรณจันลุน", "age": 79.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "Old pulmonary TB", "bt": "37.2", "pr": "107", "rr": "20", "spo2": "96", "wbc": "10540", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 5.0, "cs": "Sputum c/s = Narmol flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "พ.ค. 69", "hn": "57997", "name": "พระสังเวียน มูลละ", "age": 79.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ไม่ระบุ", "ud": "COPD with AE", "bt": "36.5", "pr": "68", "rr": "20", "spo2": "97", "wbc": "ไม่ได้เจาะ", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 8 hr"}, {"month": "พ.ค. 69", "hn": "45902", "name": "นายอดุลย์ บุญสิม", "age": 56.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "CA base of tongue \npsychi", "bt": "37.8", "pr": "82", "rr": "22", "spo2": "99", "wbc": "11260", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "Ciprofloxacin(250) 2*2 pc"}, {"month": "มิ.ย. 69", "hn": "68543", "name": "นางสมเกียรติ ดอนซุยแป", "age": 69.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "T2DM  RA", "bt": "36.5", "pr": "108", "rr": "20", "spo2": "56", "wbc": "13690", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 10.0, "cs": "Sputum c/s = Narmol flora+W4:W9W6W4:W4:W10", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "มิ.ย. 69", "hn": "78878", "name": "ด.ญ.วันวิสา ดอนน้อย", "age": 14.0, "age_grp": "เด็ก (<15 ปี)", "sex": "หญิง", "ud": "U/D :  Global  development  c Epilepsy  \nStatus :    bed  ridden", "bt": "39.5", "pr": "128", "rr": "20", "spo2": "93", "wbc": "4910", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "Sputum c/s = Narmol flora\nH/C*2 : NG 5 day", "atb": "cefTRIAXone (CEF-3) 1 g. Vial [B]\n1.6 g + NSS 100 ml IV drip in 30 นาที Q 24 hr"}, {"month": "มิ.ย. 69", "hn": "79196", "name": "นายพรชัย ฮ้อยปัด", "age": 53.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "T2DM, HT, DLP", "bt": "37.7", "pr": "118", "rr": "28", "spo2": "97", "wbc": "22680", "ett": 0, "refer": 1, "death": 0, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Refer", "los": 1.0, "cs": "Sputum C/S:Klebsiella pneumpniae\nH/C*2 : NG 5 day", "atb": "Cef-3 off-> Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 8 hr X7\n Clindamycin 600 mg iv q 8 hr"}, {"month": "มิ.ย. 69", "hn": "96365", "name": "ด.ญ.ณัฐธนิสชา ผ่อนจรุง", "age": 6.0, "age_grp": "เด็ก (<15 ปี)", "sex": "หญิง", "ud": "no U/D", "bt": "38.2", "pr": "140", "rr": "26", "spo2": "96", "wbc": "13230", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 5.0, "cs": "Sputum C/S:เก็บไม่ได้\nH/C*1 : NG 5 day", "atb": "susp Amoxicillin [30-50 MKDay] 250 mg/5 mL ขวด\nรับประทาน 2 ช้อนชา วันละ 3 ครั้ง หลังอาหารเช้า กลางวัน เย็น"}, {"month": "มิ.ย. 69", "hn": "72997", "name": "นายบุญมี จันทะฆาตร", "age": 62.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "old TB", "bt": "37.6", "pr": "112", "rr": "24", "spo2": "83", "wbc": "7890", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 6.0, "cs": "Sputum c/s = Narmol flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "มิ.ย. 69", "hn": "27645", "name": "นางพัน ชาติภูธร", "age": 89.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "HT", "bt": "39.9", "pr": "98", "rr": "26", "spo2": "96", "wbc": "6130", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 6.0, "cs": "Sputum C/S : Psuedomas aerugnosa (CPO)(MDR) \nH/C ขวด 1 ขึ้นเชื้อ gram positive cocci in pair \nH/C ขวด 2 : NG 5 day", "atb": "AMPICILLIN INJ 1 gm Vial [B]\n2 gm  iv stat then 1 gm iv q 6 hr \ncefTRIAXone (CEF-3) 1 g. Vial [B]\n 2 g + NSS 100 ml IV drip in 30 นาที Q 24 hr"}, {"month": "มิ.ย. 69", "hn": "87925", "name": "นายสง่า จันทร์ขาว", "age": 73.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "old CVA", "bt": "37.7", "pr": "124", "rr": "32", "spo2": "97", "wbc": "8380", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 21.0, "cs": "Sputum C/S: Pseuomonas aeruginosa (MDR)\nH/C ขวด 2 : NG 5 day", "atb": "Ciprofloxacin 250 mg. เม็ด [C]\nรับประทาน 2 เม็ด วันละ 2 ครั้ง หลังอาหารเช้า เย็น"}, {"month": "มิ.ย. 69", "hn": "33204", "name": "นางจันที อนันตภักดิ์", "age": 91.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "old CVA HT", "bt": "38.7", "pr": "100", "rr": "24", "spo2": "80", "wbc": "12540", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 10.0, "cs": "H/C ขวด 2 : NG 5 day", "atb": "Cef-3 -> off\nCeftazidime 2 gm + SWI 10 mL IV Slowly push Q 12 hr"}, {"month": "มิ.ย. 69", "hn": "54211", "name": "นางบุญเรือง ไทยอ่อน", "age": 86.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "Anemia  megaloblastic", "bt": "36.8", "pr": "67", "rr": "20", "spo2": "98", "wbc": "4400", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 15.0, "cs": "H/C ขวด 2 : NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "มิ.ย. 69", "hn": "38052", "name": "นายสุรศักดิ์ ดวงศรี", "age": 61.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "no U/D", "bt": "36.7", "pr": "99", "rr": "20", "spo2": "99", "wbc": "14230", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 13.0, "cs": "Sputum C/S:A. baumannii (CPO)(MDR) \nH/C ขวด 2 : NG 5 day\nGene X-pert : Detected", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "มิ.ย. 69", "hn": "79196", "name": "นายพรชัย ฮ้อยปัด", "age": 53.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "T2DM, HT, DLP", "bt": "36.5", "pr": "90", "rr": "24", "spo2": "92", "wbc": "22410", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 11.0, "cs": "Sputum C/S:A. baumannii (CRAB)(MDR)\nH/C*2 : NG 5 day", "atb": "Meropenem inj. 1 g vial\n2 gm + NSS 100 ml IV Drip in 3 Hr Q 8 hr"}, {"month": "ก.ค. 69", "hn": "23011", "name": "น.ส.ทองวาส จันดาโส", "age": 61.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "DM type II ,Hyperlipidemia", "bt": "36.8", "pr": "94", "rr": "24", "spo2": "95", "wbc": "14140", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 10.0, "cs": "Sputum C/S:Kleb. pneumoniae (ESBL)(MDR) 23/6/2569", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "ก.ค. 69", "hn": "73208", "name": "นายบันเทิง บัวคำภา", "age": 48.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "Denied U/D", "bt": "35.0", "pr": "92", "rr": "22", "spo2": "94", "wbc": "12280", "ett": 1, "refer": 1, "death": 0, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Refer", "los": 1.0, "cs": "H/C : Burkholderia pseudomallei *2 ขวด", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD"}, {"month": "ก.ค. 69", "hn": "2546", "name": "นางสุนันท์ สว่างพิทักษ์", "age": 76.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "anemia , hepatitis, asthma CKD3-4 HT", "bt": "36.4", "pr": "62", "rr": "20", "spo2": "83", "wbc": "8870", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 3.0, "cs": "H/C ขวด 2 : NG 5 day\nSputum C/S: เก็บไม่ได้", "atb": "Cef-3 -> off\nCeftazidime 2 gm + SWI 10 mL IV Slowly push Q 12 hr"}, {"month": "ก.ค. 69", "hn": "41136", "name": "นางอ่อนศรี บุญอาจ", "age": 74.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "Asthma", "bt": "37.3", "pr": "100", "rr": "22", "spo2": "88", "wbc": "12050", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 2.0, "cs": "Sputum c/s = Narmol flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "ก.ค. 69", "hn": "108688", "name": "ด.ญ.ปุณยนุช เภาพัด", "age": 2.0, "age_grp": "เด็ก (<15 ปี)", "sex": "หญิง", "ud": "Denied U/D", "bt": "38.1", "pr": "156", "rr": "40", "spo2": "93", "wbc": "18750", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 5.0, "cs": "H/C ขวด 1 : NG 5 day", "atb": "CEF-3   750 mg IV OD"}, {"month": "ก.ค. 69", "hn": "30897", "name": "น.ส.พร ศรีทะวงษ์", "age": 56.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "HT, Anemia", "bt": "36.5", "pr": "94", "rr": "22", "spo2": "94", "wbc": "21020", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "H/C ขวด 2 : NG 5 day\nSputum C/S: เก็บไม่ได้", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nMETRONIDAZOLE IV 500 มิลลิกรัม ทุก 8 ชั่วโมง"}, {"month": "ก.ค. 69", "hn": "46114", "name": "นายบุญเหลือ ฐานะ", "age": 96.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "Gout, CKD deny RRT, BPH", "bt": "36.9", "pr": "52", "rr": "32", "spo2": "86", "wbc": "4690", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 9.0, "cs": "Sputum C/S:A. Baumnaii  (CPO) (MDR) \nH/C ขวด 2 : NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD"}, {"month": "ก.ค. 69", "hn": "93399", "name": "ด.ช.วัชระ ชัยสิทธิ์", "age": 8.0, "age_grp": "เด็ก (<15 ปี)", "sex": "ชาย", "ud": "Denied U/D", "bt": "37.4", "pr": "128", "rr": "28", "spo2": "96", "wbc": "2970", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 2.0, "cs": "H/C ขวด 1 : NG 5 day", "atb": "CEF-3   1500 mg IV OD"}, {"month": "ก.ค. 69", "hn": "32203", "name": "นางหนูนา สิงห์เรือง", "age": 59.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "COPD", "bt": "36.7", "pr": "98", "rr": "22", "spo2": "97", "wbc": "11480", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 2.0, "cs": "Sputum C/S: Pseudomonas aruginosa", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "ก.ค. 69", "hn": "26535", "name": "นายสนิท เณระภูเขียว", "age": 81.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "HT", "bt": "36.0", "pr": "90", "rr": "28", "spo2": "90", "wbc": "13030", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "Sputum C/S: Klebsiella pneumoniae", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "ก.ค. 69", "hn": "8977", "name": "นายทองบุญ บุญห่อ", "age": 93.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "Denied U/D", "bt": "36.7", "pr": "94", "rr": "18", "spo2": "98", "wbc": "11570", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 6.0, "cs": "H/C ขวด 2 : NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "ก.ค. 69", "hn": "33789", "name": "นางทองงาม ชาจันทึก", "age": 78.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "RA, DM, HT", "bt": "37.9", "pr": "80", "rr": "20", "spo2": "96", "wbc": "4370", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 4.0, "cs": "Sputum C/S: Klebsiella pneumoniae\nH/C ขวด 2 : NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "ส.ค. 69", "hn": "45621", "name": "นายสม ถาวร", "age": 73.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "COPD", "bt": "36.8", "pr": "110.0", "rr": "30.0", "spo2": "80.0", "wbc": "8290.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 1, "outcome": "D/C Improve", "los": 2.0, "cs": "ไม่ได้ส่งตรวจ", "atb": ""}, {"month": "ส.ค. 69", "hn": "3358", "name": "นางยุพาพักตร์ ไชยสิทธิ์", "age": 77.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "Alzheimer disease, status bed ridden from trauma\r\nHx Infected bed sore grade 2 s/p DB at coccyx 24/7/69", "bt": "37.9", "pr": "114.0", "rr": "26.0", "spo2": "95.0", "wbc": "8670.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 5.0, "cs": "H/C 2 ขวด : NG 5 day\nSputum C/S: Namal flora", "atb": "cefTRIAXone IV 2 กรัม วันละ 1 ครั้ง"}, {"month": "ส.ค. 69", "hn": "96390", "name": "นายอภัย โพธิ์ภูงา", "age": 53.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "ESRD no RRT HT gout", "bt": "37.5", "pr": "98.0", "rr": "30.0", "spo2": "89.0", "wbc": "5240.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "H/C ขวด 2 : NG 5 day\nSputum C/S: Namal flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "ส.ค. 69", "hn": "108491", "name": "ด.ญ.เขมจิรา พากเพียร", "age": 2.0, "age_grp": "เด็ก (<15 ปี)", "sex": "หญิง", "ud": "หัวใจรั่ว โครโมโซมผิดปกติ F/U UDH", "bt": "38.7", "pr": "156.0", "rr": "36.0", "spo2": "90.0", "wbc": "12920.0", "ett": 0, "refer": 1, "death": 0, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Refer", "los": 4.0, "cs": "Sputum C/S : E.coli ESBL positive\nH/C 2 ขวด : NG 5 day", "atb": "cefTRIAXone 470 mg iv OD"}, {"month": "ส.ค. 69", "hn": "678", "name": "น.ส.บังอร โสภาจันทร์", "age": 69.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "T2DM , HT", "bt": "38.7", "pr": "128.0", "rr": "22.0", "spo2": "94.0", "wbc": "5410.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "Sputum C/S :Klebsiella pneumoniae ssp. pneumoniae, rare\nH/C 2 ขวด : NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD"}, {"month": "ส.ค. 69", "hn": "1056", "name": "นายสมศักดิ์ วรรธานี", "age": 74.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "HT", "bt": "38.3", "pr": "103.0", "rr": "26.0", "spo2": "96.0", "wbc": "7840.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "H/C 2 ขวด : NG 5 day\nSputum C/S: Namal flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD"}, {"month": "ส.ค. 69", "hn": "15544", "name": "พระละออ ศิริทองสุข", "age": 78.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ไม่ระบุ", "ud": "DM, HT, CKD 5 no RRT", "bt": "39.1", "pr": "86.0", "rr": "24.0", "spo2": "89.0", "wbc": "11310.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 6.0, "cs": "H/C 2 ขวด : NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD"}, {"month": "ส.ค. 69", "hn": "94886", "name": "นายวิไล ภูเงิน", "age": 67.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "T2Dm DLP CKD4 HT status bed ridden", "bt": "35.9", "pr": "86.0", "rr": "20.0", "spo2": "88.0", "wbc": "10750.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 6.0, "cs": "H/C 2 ขวด : NG 5 day\nSputum C/S: Namal flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "ส.ค. 69", "hn": "12943", "name": "น.ส.ทุมพร โสสุด", "age": 46.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "unknown U/D", "bt": "38.2", "pr": "81.0", "rr": "20.0", "spo2": "99.0", "wbc": "43920.0", "ett": 1, "refer": 1, "death": 0, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Refer", "los": 1.0, "cs": "H/C 2 ขวด : NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD"}, {"month": "ส.ค. 69", "hn": "47985", "name": "นายทองแดง ศรีถาน", "age": 82.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "decompensated liver failure from CCA \r\n# AKI ontop CKD ddx prerenal cause\r\n# old MI, HT DLP CKD3 BPH, CCA palliative", "bt": "36.8", "pr": "154.0", "rr": "32.0", "spo2": "98.0", "wbc": "8170.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 6.0, "cs": "Sputum C/S :Klebsiella pneumoniae ssp. pneumoniae, ESBL, CPO, CRE, MDR positive\nH/C 2 ขวด : NG 5 day", "atb": "Meropenem 2 g + NSS 100 ml IV drip in 30 min STAT then Meropenem 1 g + NSS 100 ml IV drip in 3 hr q 24 hr"}, {"month": "ส.ค. 69", "hn": "6078", "name": "นายเอกสิทธิ์ มุ่งหมาย", "age": 42.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "no U/D", "bt": "36.5", "pr": "102.0", "rr": "18.0", "spo2": "99.0", "wbc": "6300.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 9.0, "cs": "Sputum C/S :Klebsiella pneumoniae ssp. pneumoniae, rare\nH/C 2 ขวด : NG 5 day", "atb": "Cef-3 2 g + NSS 100 ml iv OD"}, {"month": "ส.ค. 69", "hn": "95805", "name": "นายเชดก้า คำแหงพล", "age": 57.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "alcoholic cirrhosis, DM", "bt": "37.4", "pr": "64.0", "rr": "20.0", "spo2": "100.0", "wbc": "9060.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 6.0, "cs": "H/C 2 ขวด : NG 5 day\nsputum c/s : KP pansense", "atb": "Cef-3 2 g + NSS 100 ml iv OD"}, {"month": "ส.ค. 69", "hn": "60271", "name": "น.ส.จิดาภา ระดาเขตร", "age": 19.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "no U/D", "bt": "36.6", "pr": "120.0", "rr": "24.0", "spo2": "95.0", "wbc": "12050.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 2.0, "cs": "ไม่ได้ส่งตรวจ", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "ส.ค. 69", "hn": "1096", "name": "นายอภิศักดิ์ ศรีหะ", "age": 36.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "recurrent brain tumor s/p Sx + RT", "bt": "38.5", "pr": "126.0", "rr": "22.0", "spo2": "98.0", "wbc": "36780.0", "ett": 0, "refer": 1, "death": 0, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Refer", "los": 2.0, "cs": "Sputum C/S: K. pneumoniae (ESBL) 2.Enterobacter cloacae (CPO,CRE,MDR)\nH/C 2 ขวด : NG 5 day", "atb": "Clindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "ส.ค. 69", "hn": "34562", "name": "นายชารี คำหินกอง", "age": 69.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "old TB (รักษาครบมา 5 yr), old CVA, HT, DLP, DM, functional dyspepsia", "bt": "38.5", "pr": "86.0", "rr": "20.0", "spo2": "98.0", "wbc": "9940.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "H/C 2 ขวด : NG 5 day\nSputum C/S :Klebsiella pneumoniae ssp. pneumoniae, rare", "atb": "Cef-3 2 g + NSS 100 ml iv OD"}, {"month": "ก.ย. 69", "hn": "11547", "name": "นายจำรัส ศรีภูธร", "age": 74.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "cervical spondylosis C3-7 , RA, BPH", "bt": "39.8", "pr": "113.0", "rr": "32.0", "spo2": "96.0", "wbc": "17350.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 4.0, "cs": "Sputum C/S : Candida albican\nH/C *2 : NG 5 day", "atb": "Remdesivir inj. 100 mg 1\r\nIV 100 มิลลิกรัม+ nss 100 ml in 1 h วันละ 1 ครั้ง day 2-5"}, {"month": "ก.ย. 69", "hn": "36415", "name": "นางจารุวรรณ วงษ์แก้ว", "age": 56.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "DM", "bt": "39.6", "pr": "119.0", "rr": "22.0", "spo2": "97.0", "wbc": "12930.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "H/C ขวด 2 : NG 5 day\nSputum C/S: Namal flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "ก.ย. 69", "hn": "64786", "name": "น.ส.ลำปาง จันโนนแซง", "age": 45.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "DM กิน+ฉีด ขาดยาฉีด ที่กทม", "bt": "37.7", "pr": "124.0", "rr": "26.0", "spo2": "", "wbc": "11270.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 18.0, "cs": "H/C ขวด 2 : NG 5 day\nSputum C/S: Acinetobactor baumanii", "atb": "CefTAZidim IV 2 กรัม ทุก 8 ชั่วโมง"}, {"month": "ก.ย. 69", "hn": "69555", "name": "นายกุล ยมหล้า", "age": 81.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "SDH, SAH, IPH", "bt": "38.5", "pr": "72.0", "rr": "22.0", "spo2": "94.0", "wbc": "48320.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 13.0, "cs": "Sputum C/S : E.coli ESBL, Acinetobactor baumanii\nH/C *2 : NG 5 day", "atb": "Meropenem inj. 1 g vial\r\n1 gm + NSS 100 ml IV Drip in 3 hr Q 8 hr"}, {"month": "ก.ย. 69", "hn": "79465", "name": "ด.ช.อัศม์เดช นันทะชัย", "age": 14.0, "age_grp": "เด็ก (<15 ปี)", "sex": "ชาย", "ud": "denied U/D", "bt": "39.4", "pr": "134.0", "rr": "20.0", "spo2": "97.0", "wbc": "8190.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "H/C *2 : NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "ก.ย. 69", "hn": "112743", "name": "ด.ญ.ณิชกานต์ ธนเดชวรเศรษฐ์", "age": 1.0, "age_grp": "เด็ก (<15 ปี)", "sex": "หญิง", "ud": "denied U/D", "bt": "38.4", "pr": "148.0", "rr": "72.0", "spo2": "87.0", "wbc": "14810.0", "ett": 0, "refer": 1, "death": 0, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Refer", "los": 1.0, "cs": "H/C *1: NG 5 day", "atb": "cefTRIAXone 700 mg IV drip Q 24 hr."}, {"month": "ก.ย. 69", "hn": "68411", "name": "พระครูโสภิตธรรมนาถ (ทวี ใบธรรม)", "age": 63.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ไม่ระบุ", "ud": "RA", "bt": "36.8", "pr": "96.0", "rr": "24.0", "spo2": "93.0", "wbc": "5090.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 3.0, "cs": "H/C 2 ขวด : NG 5 day\nSputum C/S: Namal flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nRoxythromycin oral"}, {"month": "ก.ย. 69", "hn": "109724", "name": "นายบุญทัน วิชาราช", "age": 71.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "ESRD on HD จ พ ศ โนนสัง HT T2DM PAD on ASA", "bt": "37.4", "pr": "84.0", "rr": "20.0", "spo2": "99.0", "wbc": "", "ett": 0, "refer": 0, "death": 0, "advice": 1, "improve": 0, "readmit": 0, "outcome": "D/C Advice again", "los": 7.0, "cs": "Sputum C/S: K.pneumoniae ESBL MDR positive\nH/C 2 ขวด : NG 5 day", "atb": "CefTAZidim[DUE] 1g Vial [B] >Ceftazidime 2 gm + SWI 10 mL IV Slowly push Q 24 hr"}, {"month": "ก.ย. 69", "hn": "46114", "name": "นายบุญเหลือ ฐานะ", "age": 96.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "Lf. lung mass on home O2 with palliative care", "bt": "37.4", "pr": "52.0", "rr": "32.0", "spo2": "70.0", "wbc": "21570.0", "ett": 0, "refer": 0, "death": 1, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Death", "los": 3.0, "cs": "Sputum C/S: A. Baumnaii  (CPO) (MDR)\nH/C *2 : NG 5 day", "atb": "Ceftazidime 2 gm + SWI 10 mL IV Slowly push OD\nClindamycin600mg + D5W100ml IV drip in 30 min Q 8 hr"}, {"month": "ก.ย. 69", "hn": "47454", "name": "นายทรงศักดิ์ ทูลธรรม", "age": 62.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "T2DM HT DLP", "bt": "40.4", "pr": "106.0", "rr": "22.0", "spo2": "90.0", "wbc": "4640.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 7.0, "cs": "H/C *2 : NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "ก.ย. 69", "hn": "4706", "name": "นางเดือน บึงกลาง", "age": 75.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "หญิง", "ud": "bed ridden  old CVA AF on WFR S/P on TT", "bt": "39.2", "pr": "92.0", "rr": "24.0", "spo2": "90.0", "wbc": "17470.0", "ett": 0, "refer": 0, "death": 0, "advice": 0, "improve": 1, "readmit": 0, "outcome": "D/C Improve", "los": 10.0, "cs": "Sputum C/S: Klebsiella pneumoniae spp._ESBL  ( UC 29/1/2569) \nH/C *2 : NG 5 day", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}, {"month": "ก.ย. 69", "hn": "1191", "name": "นายสมาน คงมังคะละ", "age": 77.0, "age_grp": "ผู้ใหญ่ (≥15 ปี)", "sex": "ชาย", "ud": "denied U/D", "bt": "36.8", "pr": "120.0", "rr": "28.0", "spo2": "87.0", "wbc": "18180.0", "ett": 0, "refer": 0, "death": 1, "advice": 0, "improve": 0, "readmit": 0, "outcome": "Death", "los": 2.0, "cs": "H/C 2 ขวด : NG 5 day\nSputum C/S: Namal flora", "atb": "Ceftriaxone 2 g+ NSS100ml IV drip in 30 min OD\nClindamycin600mg + NSS 100ml IV drip in 30 min Q 8 hr"}];
+
+// Populate Month Filter
+const monthSelect = document.getElementById("monthFilter");
+MONTHS_ORDER.forEach(m => {
+  const opt = document.createElement("option");
+  opt.value = m;
+  opt.textContent = m + (m === "มี.ค. 69" ? " (ไม่มีข้อมูลในไฟล์)" : "");
+  monthSelect.appendChild(opt);
+});
+
+const state = {
+  month: "ALL",
+  ageGroup: "ALL",
+  outcome: "ALL",
+  search: "",
+  page: 1,
+  pageSize: 30
+};
+
+Chart.defaults.font.family = "'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif";
+const chartRegistry = {};
+
+function parseNum(val) {
+  if (val === null || val === undefined || val === "") return null;
+  const n = parseFloat(String(val).replace(/,/g, "").trim());
+  return Number.isFinite(n) ? n : null;
+}
+
+// ใส่ลิงก์ Export CSV ของ Google Sheets (File -> Share -> Publish to web -> เลือกชีต -> Comma-separated values (.csv))
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTr0Y0l-pB6YLGYySaT8st-gwxSt9Oexst559IEMH56-XAM77uJdx0NmRlT5rNJwEWlKOF3lVvTTOjM/pub?output=csv"; // ตัวอย่าง: "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/export?format=csv&gid=0"
+
+let PATIENTS = [];
+
+function parseCsvRows(csvText) {
+  const rows = [];
+  let row = [];
+  let cell = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < csvText.length; i++) {
+    const ch = csvText[i];
+    const next = csvText[i + 1];
+
+    if (ch === '"') {
+      if (inQuotes && next === '"') {
+        cell += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === "," && !inQuotes) {
+      row.push(cell);
+      cell = "";
+    } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+      if (ch === "\r" && next === "\n") i++;
+      row.push(cell);
+      if (row.some(v => v.trim() !== "")) rows.push(row);
+      row = [];
+      cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell);
+    if (row.some(v => v.trim() !== "")) rows.push(row);
+  }
+  return rows;
+}
+
+function mapCsvToPatients(csvText) {
+  const rows = parseCsvRows(csvText);
+  if (rows.length < 2) return [];
+
+  const headers = rows[0].map(h => h.trim().toLowerCase());
+  const idx = (names) => {
+    for (const n of names) {
+      const i = headers.findIndex(h => h.includes(n));
+      if (i !== -1) return i;
+    }
+    return -1;
+  };
+
+  const iMonth = idx(["month", "เดือน"]);
+  const iHn = idx(["hn"]);
+  const iName = idx(["name", "ชื่อ"]);
+  const iAge = idx(["age", "อายุ"]);
+  const iSex = idx(["sex", "เพศ"]);
+  const iUd = idx(["ud", "underlying", "โรคร่วม"]);
+  const iBt = idx(["bt"]);
+  const iPr = idx(["pr"]);
+  const iRr = idx(["rr"]);
+  const iSpo2 = idx(["spo2"]);
+  const iWbc = idx(["wbc"]);
+  const iEtt = idx(["ett"]);
+  const iRefer = idx(["refer"]);
+  const iDeath = idx(["death", "เสียชีวิต"]);
+  const iAdvice = idx(["advice"]);
+  const iImprove = idx(["improve"]);
+  const iReadmit = idx(["readmit"]);
+  const iOutcome = idx(["outcome", "สถานะจำหน่าย"]);
+  const iLos = idx(["los", "วันนอน"]);
+  const iCs = idx(["cs", "c/s", "เพาะเชื้อ"]);
+  const iAtb = idx(["atb", "ยา"]);
+
+  const toFlag = (v) => {
+    const s = String(v ?? "").trim().toLowerCase();
+    return s === "1" || s === "true" || s === "yes" || s === "y" || s === "ใช่" ? 1 : 0;
+  };
+
+  return rows.slice(1).map(r => {
+    const get = (i) => (i >= 0 && i < r.length ? String(r[i] ?? "").trim() : "");
+    const ageNum = parseNum(get(iAge));
+    const death = toFlag(get(iDeath));
+    const refer = toFlag(get(iRefer));
+    const advice = toFlag(get(iAdvice));
+    const improve = toFlag(get(iImprove));
+    let outcome = get(iOutcome);
+    if (!outcome) {
+      if (death) outcome = "Death";
+      else if (refer) outcome = "Refer";
+      else if (advice) outcome = "D/C Advice again";
+      else if (improve) outcome = "D/C Improve";
+      else outcome = "ไม่ระบุ";
+    }
+
+    return {
+      month: get(iMonth) || "ต.ค. 68",
+      hn: get(iHn),
+      name: get(iName),
+      age: ageNum,
+      age_grp: ageNum !== null && ageNum < 15 ? "เด็ก (<15 ปี)" : "ผู้ใหญ่ (≥15 ปี)",
+      sex: get(iSex) || "ไม่ระบุ",
+      ud: get(iUd),
+      bt: get(iBt),
+      pr: get(iPr),
+      rr: get(iRr),
+      spo2: get(iSpo2),
+      wbc: get(iWbc),
+      ett: toFlag(get(iEtt)),
+      refer,
+      death,
+      advice,
+      improve,
+      readmit: toFlag(get(iReadmit)),
+      outcome,
+      los: parseNum(get(iLos)) ?? 0,
+      cs: get(iCs),
+      atb: get(iAtb)
+    };
+  }).filter(p => p.hn || p.name);
+}
+
+function buildPatientsArray(sourceList) {
+  const hnOccurrenceCounts = {};
+  sourceList.forEach(p => {
+    if (p.hn) hnOccurrenceCounts[p.hn] = (hnOccurrenceCounts[p.hn] || 0) + 1;
+  });
+
+  return sourceList.map((p, idx) => {
+    const isReadmit = p.readmit === 1 || (hnOccurrenceCounts[p.hn] > 1 && idx > sourceList.findIndex(x => x.hn === p.hn));
+    return {
+      ...p,
+      btNum: parseNum(p.bt),
+      prNum: parseNum(p.pr),
+      rrNum: parseNum(p.rr),
+      spo2Num: parseNum(p.spo2),
+      wbcNum: parseNum(p.wbc),
+      losNum: parseNum(p.los) ?? 0,
+      ageNum: parseNum(p.age),
+      isReadmit
+    };
+  });
+}
+
+async function initDashboard() {
+  let sourceData = typeof RAW_PATIENTS !== "undefined" ? RAW_PATIENTS : [];
+
+  if (CSV_URL && CSV_URL.trim() !== "") {
+    try {
+      const res = await fetch(CSV_URL, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const csvText = await res.text();
+      const parsed = mapCsvToPatients(csvText);
+      if (parsed.length > 0) {
+        sourceData = parsed;
+      }
+    } catch (err) {
+      console.warn("ดึงข้อมูลจาก CSV_URL ไม่สำเร็จ ใช้ข้อมูลสำรองแทน:", err);
+    }
+  }
+
+  PATIENTS = buildPatientsArray(sourceData);
+  updateDashboard();
+}
+
+function getFilteredPatients() {
+  const q = state.search.trim().toLowerCase();
+  return PATIENTS.filter(p => {
+    if (state.month !== "ALL" && p.month !== state.month) return false;
+    if (state.ageGroup !== "ALL" && p.age_grp !== state.ageGroup) return false;
+    if (state.outcome !== "ALL") {
+      if (state.outcome === "ไม่ระบุ") {
+        if (p.outcome !== "ไม่ระบุ") return false;
+      } else if (p.outcome !== state.outcome) {
+        return false;
+      }
+    }
+    if (q) {
+      const hay = [p.hn, p.name, p.ud, p.cs, p.atb, p.month, p.outcome].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderKpiStrip(filtered) {
+  const isDefaultAll = state.month === "ALL" && state.ageGroup === "ALL" && state.outcome === "ALL" && !state.search.trim();
+
+  const totalCases = filtered.length;
+  const deaths = isDefaultAll ? KPI_SHEET_SUMMARY.deaths : filtered.filter(p => p.death === 1 || p.outcome === "Death").length;
+  const ett = isDefaultAll ? KPI_SHEET_SUMMARY.ett : filtered.filter(p => p.ett === 1).length;
+  const refer = isDefaultAll ? KPI_SHEET_SUMMARY.refer : filtered.filter(p => p.refer === 1 || p.outcome === "Refer").length;
+  const readmit = isDefaultAll ? KPI_SHEET_SUMMARY.readmit : filtered.filter(p => p.isReadmit).length;
+  const losSum = filtered.reduce((acc, p) => acc + p.losNum, 0);
+  const avgLos = isDefaultAll ? KPI_SHEET_SUMMARY.avgLos : (totalCases > 0 ? losSum / totalCases : 0);
+
+  const pct = (num, den) => den > 0 ? ((num / den) * 100).toFixed(2) + "%" : "0.00%";
+
+  const kpis = [
+    {
+      title: "Total Cases (ผู้ป่วยทั้งหมด)",
+      value: `${totalCases} ราย`,
+      pill: state.month === "ALL" ? "11 เดือน (ขาด มี.ค. 69)" : state.month,
+      pillBg: "#ccfbf1",
+      pillFg: "#0f766e",
+      accent: "#0F766E",
+      foot: isDefaultAll ? "KPI sheet sum: 192 ราย (ต.ค. 68 – ก.ย. 69)" : `สัดส่วนเทียบ 192 ราย: ${pct(totalCases, 192)}`
+    },
+    {
+      title: "Death Rate (อัตราการเสียชีวิต)",
+      value: isDefaultAll ? "4.69%" : pct(deaths, totalCases),
+      pill: `${deaths} ราย`,
+      pillBg: "#ffe4e6",
+      pillFg: "#be123c",
+      accent: "#e11d48",
+      foot: "ผู้ป่วยเสียชีวิตในโรงพยาบาล"
+    },
+    {
+      title: "On ETT Rate (ใส่ท่อช่วยหายใจ)",
+      value: isDefaultAll ? "10.94%" : pct(ett, totalCases),
+      pill: `${ett} ราย`,
+      pillBg: "#fef3c7",
+      pillFg: "#b45309",
+      accent: "#d97706",
+      foot: "ผู้ป่วยที่ระบุ On ETT ในทะเบียน"
+    },
+    {
+      title: "Refer Rate (อัตราการส่งต่อ)",
+      value: isDefaultAll ? "7.81%" : pct(refer, totalCases),
+      pill: `${refer} ราย`,
+      pillBg: "#dbeafe",
+      pillFg: "#1d4ed8",
+      accent: "#2563eb",
+      foot: "ผู้ป่วยที่ส่งต่อรักษาต่อ (Refer)"
+    },
+    {
+      title: "Re-admit Rate (กลับรักษาซ้ำ)",
+      value: isDefaultAll ? "13.02%" : pct(readmit, totalCases),
+      pill: `${readmit} ราย`,
+      pillBg: "#e0e7ff",
+      pillFg: "#4338ca",
+      accent: "#4f46e5",
+      foot: "ผู้ป่วยกลับเข้าแอดมิทซ้ำ / ซ้ำ HN"
+    },
+    {
+      title: "Average LOS (วันนอนเฉลี่ย)",
+      value: `${avgLos.toFixed(2)} วัน`,
+      pill: `รวม ${losSum.toLocaleString()} วัน`,
+      pillBg: "#d1fae5",
+      pillFg: "#047857",
+      accent: "#059669",
+      foot: isDefaultAll ? "KPI sheet overall avg: 5.58 วัน" : `วันนอนรวม ${losSum} วัน ÷ ${totalCases} ราย`
+    }
+  ];
+
+  document.getElementById("kpiStrip").innerHTML = kpis.map(k => `
+    <div class="kpi-card" style="--accent:${k.accent};">
+      <div class="kpi-head">${k.title}</div>
+      <div class="kpi-main">
+        <div class="kpi-num mono">${k.value}</div>
+        <span class="kpi-pill mono" style="background:${k.pillBg};color:${k.pillFg};">${k.pill}</span>
+      </div>
+      <div class="kpi-foot">${k.foot}</div>
+    </div>
+  `).join("");
+}
+
+function setChart(id, config) {
+  if (chartRegistry[id]) {
+    chartRegistry[id].destroy();
+  }
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  chartRegistry[id] = new Chart(ctx, config);
+}
+
+// Multi-tag category extractors (counted per tag)
+function countUnderlyingTags(list) {
+  const rules = [
+    { label: "HT", test: u => /\bht\b|\bhtn\b|hypertension/i.test(u) },
+    { label: "DM", test: u => /\bdm\b|\bt2dm\b|diabetes|dka/i.test(u) },
+    { label: "No U/D", test: u => !u || /^no\s*u\/?d$|^denied\s*u\/?d$|^unknown\s*u\/?d$/i.test(u.trim()) },
+    { label: "DLP", test: u => /\bdlp\b|hyperlipidemia/i.test(u) },
+    { label: "Heart / CVD", test: u => /\baf\b|\bihd\b|\bdcm\b|\bhf\b|\bhfpef\b|\bacs\b|\btof\b|\bavr\b|aortic|pericardial|หัวใจรั่ว|mi\b/i.test(u) },
+    { label: "CKD / ESRD", test: u => /\bckd\b|\besrd\b|\baki\b|\bhd\b|\bcapd\b|renal/i.test(u) },
+    { label: "CVA / Neuro", test: u => /\bcva\b|stroke|\bich\b|\bcvst\b|\bsdh\b|\bsah\b|\biph\b|parkinson|pakinson|alzheimer|epilepsy|brain\s*tum|traumatic\s*brain|delirium|hemiparesis|cord\s*injury/i.test(u) },
+    { label: "COPD", test: u => /\bcopd\b/i.test(u) },
+    { label: "TB", test: u => /\btb\b|tuberculosis/i.test(u) },
+    { label: "Asthma", test: u => /asthma/i.test(u) }
+  ];
+  return rules.map(r => ({
+    label: r.label,
+    count: list.filter(p => r.test(p.ud || "")).length
+  }));
+}
+
+function countCultureTags(list) {
+  const buckets = [
+    { label: "No Growth / Other", count: 0 },
+    { label: "Normal Flora", count: 0 },
+    { label: "MDR / CRE / ESBL", count: 0 },
+    { label: "Klebsiella pneumoniae", count: 0 },
+    { label: "Not Sent / Pending", count: 0 },
+    { label: "Acinetobacter baumannii", count: 0 },
+    { label: "Pseudomonas aeruginosa", count: 0 },
+    { label: "Fungi / Yeast", count: 0 }
+  ];
+
+  list.forEach(p => {
+    const c = (p.cs || "").trim();
+    const lc = c.toLowerCase();
+    if (!c || /ไม่ได้ส่ง|ไม่ได้เจาะ|เก็บไม่ได้|ไม่ออกผล|pending/.test(lc)) {
+      buckets[4].count++;
+    }
+    if (/normal\s*flora|namal\s*flora|narmol\s*flora/.test(lc)) {
+      buckets[1].count++;
+    }
+    if (/mdr|\bcre\b|\besbl\b|\bcpo\b|\bcrab\b|\bvre\b/.test(lc)) {
+      buckets[2].count++;
+    }
+    if (/klebsi|kleb|k\.\s*pneumo/.test(lc)) {
+      buckets[3].count++;
+    }
+    if (/a\.?\s*baum|acinetob/.test(lc)) {
+      buckets[5].count++;
+    }
+    if (/pseudomonas|p\.\s*aero|pseuomonas|psuedomas/.test(lc)) {
+      buckets[6].count++;
+    }
+    if (/candida|canida|yeast/.test(lc)) {
+      buckets[7].count++;
+    }
+    if (/\bng\b|no\s*growth|gram\s*positive|gram-negative|burkholderia|e\.?\s*coli|staphyloc|enterococcus|streptococcus|proteus|protous|providencia|meliodosis|rsv/.test(lc)) {
+      buckets[0].count++;
+    }
+  });
+
+  return buckets;
+}
+
+function countAtbTags(list) {
+  const rules = [
+    { label: "Ceftriaxone (CEF-3)", test: a => /ceftriaxone|cef-3|ceftriaxoneb|cefteri/i.test(a) },
+    { label: "Clindamycin", test: a => /clindamycin|clinda/i.test(a) },
+    { label: "Ceftazidime (Fortum)", test: a => /ceftazidime|ceftazidim|fortum/i.test(a) },
+    { label: "Macrolide / Doxycycline", test: a => /roxithromycin|roxythromycin|erythromycin|azithromycin|doxycyclin/i.test(a) },
+    { label: "Oseltamivir", test: a => /oseltamivir/i.test(a) },
+    { label: "Carbapenem (Meropenem)", test: a => /meropenem|mero/i.test(a) }
+  ];
+  return rules.map(r => ({
+    label: r.label,
+    count: list.filter(p => r.test(p.atb || "")).length
+  }));
+}
+
+function renderAllCharts(filtered) {
+  // Chart 1: Monthly Cases + Death Rate (%) + On ETT Rate (%)
+  const mCases = MONTHS_ORDER.map(m => filtered.filter(p => p.month === m).length);
+  const mDeathPct = MONTHS_ORDER.map(m => {
+    const sub = filtered.filter(p => p.month === m);
+    if (!sub.length) return 0;
+    const cnt = sub.filter(p => p.death === 1 || p.outcome === "Death").length;
+    return Number(((cnt / sub.length) * 100).toFixed(2));
+  });
+  const mEttPct = MONTHS_ORDER.map(m => {
+    const sub = filtered.filter(p => p.month === m);
+    if (!sub.length) return 0;
+    const cnt = sub.filter(p => p.ett === 1).length;
+    return Number(((cnt / sub.length) * 100).toFixed(2));
+  });
+
+  setChart("chart1Combo", {
+    type: "bar",
+    data: {
+      labels: MONTHS_ORDER,
+      datasets: [
+        {
+          label: "จำนวนผู้ป่วย (ราย)",
+          data: mCases,
+          backgroundColor: "rgba(15, 118, 110, 0.78)",
+          borderColor: "#0F766E",
+          borderWidth: 1,
+          borderRadius: 5,
+          yAxisID: "y"
+        },
+        {
+          label: "% เสียชีวิต",
+          data: mDeathPct,
+          type: "line",
+          borderColor: "#e11d48",
+          backgroundColor: "#e11d48",
+          borderWidth: 2.2,
+          pointRadius: 3.5,
+          tension: 0.25,
+          yAxisID: "y1"
+        },
+        {
+          label: "% On ETT",
+          data: mEttPct,
+          type: "line",
+          borderColor: "#d97706",
+          backgroundColor: "#d97706",
+          borderWidth: 2.2,
+          borderDash: [4, 3],
+          pointRadius: 3.5,
+          tension: 0.25,
+          yAxisID: "y1"
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: "จำนวนผู้ป่วย (ราย)" } },
+        y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "ร้อยละ (%)" } }
+      }
+    }
+  });
+
+  // Chart 2: Trend of % Refer, % Re-admit, Mean LOS
+  const mReferPct = MONTHS_ORDER.map(m => {
+    const sub = filtered.filter(p => p.month === m);
+    if (!sub.length) return 0;
+    return Number(((sub.filter(p => p.refer === 1 || p.outcome === "Refer").length / sub.length) * 100).toFixed(2));
+  });
+  const mReadmitPct = MONTHS_ORDER.map(m => {
+    const sub = filtered.filter(p => p.month === m);
+    if (!sub.length) return 0;
+    return Number(((sub.filter(p => p.isReadmit).length / sub.length) * 100).toFixed(2));
+  });
+  const mAvgLos = MONTHS_ORDER.map(m => {
+    const sub = filtered.filter(p => p.month === m);
+    if (!sub.length) return 0;
+    return Number((sub.reduce((a, b) => a + b.losNum, 0) / sub.length).toFixed(2));
+  });
+
+  setChart("chart2Trend", {
+    type: "line",
+    data: {
+      labels: MONTHS_ORDER,
+      datasets: [
+        {
+          label: "% Refer",
+          data: mReferPct,
+          borderColor: "#2563eb",
+          backgroundColor: "#2563eb",
+          borderWidth: 2,
+          pointRadius: 3.5,
+          tension: 0.25,
+          yAxisID: "y"
+        },
+        {
+          label: "% Re-admit",
+          data: mReadmitPct,
+          borderColor: "#4f46e5",
+          backgroundColor: "#4f46e5",
+          borderWidth: 2,
+          pointRadius: 3.5,
+          tension: 0.25,
+          yAxisID: "y"
+        },
+        {
+          label: "LOS เฉลี่ย (วัน)",
+          data: mAvgLos,
+          borderColor: "#059669",
+          backgroundColor: "#059669",
+          borderWidth: 2.2,
+          pointRadius: 3.5,
+          tension: 0.25,
+          yAxisID: "y1"
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: "ร้อยละ (%)" } },
+        y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "วันนอนเฉลี่ย (วัน)" } }
+      }
+    }
+  });
+
+  // Chart 3: Discharge Outcomes Doughnut
+  const outcomeKeys = ["D/C Improve", "D/C Advice again", "Refer", "Death", "ไม่ระบุ"];
+  const outcomeVals = outcomeKeys.map(k => filtered.filter(p => p.outcome === k).length);
+
+  setChart("chart3Outcome", {
+    type: "doughnut",
+    data: {
+      labels: outcomeKeys,
+      datasets: [{
+        data: outcomeVals,
+        backgroundColor: ["#059669", "#f59e0b", "#2563eb", "#e11d48", "#94a3b8"],
+        borderWidth: 1.5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: "bottom" } }
+    }
+  });
+
+  // Chart 4: Age Distribution by Sex (Horizontal Bar)
+  const ageBands = [
+    { label: "เด็ก (<15 ปี)", fn: a => a !== null && a < 15 },
+    { label: "ผู้ใหญ่ 15–59 ปี", fn: a => a !== null && a >= 15 && a < 60 },
+    { label: "ผู้สูงอายุ 60–74 ปี", fn: a => a !== null && a >= 60 && a < 75 },
+    { label: "ผู้สูงอายุ ≥75 ปี", fn: a => a !== null && a >= 75 }
+  ];
+
+  setChart("chart4AgeSex", {
+    type: "bar",
+    data: {
+      labels: ageBands.map(b => b.label),
+      datasets: [
+        {
+          label: "ชาย",
+          data: ageBands.map(b => filtered.filter(p => b.fn(p.ageNum) && p.sex === "ชาย").length),
+          backgroundColor: "#0F766E",
+          borderRadius: 4
+        },
+        {
+          label: "หญิง",
+          data: ageBands.map(b => filtered.filter(p => b.fn(p.ageNum) && p.sex === "หญิง").length),
+          backgroundColor: "#0284c7",
+          borderRadius: 4
+        },
+        {
+          label: "ไม่ระบุเพศ",
+          data: ageBands.map(b => filtered.filter(p => b.fn(p.ageNum) && p.sex !== "ชาย" && p.sex !== "หญิง").length),
+          backgroundColor: "#94a3b8",
+          borderRadius: 4
+        }
+      ]
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { stacked: true, beginAtZero: true },
+        y: { stacked: true }
+      }
+    }
+  });
+
+  // Chart 5: Top Underlying Conditions (Horizontal Bar)
+  const udTags = countUnderlyingTags(filtered);
+  setChart("chart5Underlying", {
+    type: "bar",
+    data: {
+      labels: udTags.map(t => t.label),
+      datasets: [{
+        label: "จำนวนผู้ป่วยที่พบ (ราย)",
+        data: udTags.map(t => t.count),
+        backgroundColor: "#1E293B",
+        borderRadius: 5
+      }]
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { beginAtZero: true } }
+    }
+  });
+
+  // Chart 6: Culture & Resistance Profile
+  const csTags = countCultureTags(filtered);
+  setChart("chart6Culture", {
+    type: "bar",
+    data: {
+      labels: csTags.map(t => t.label),
+      datasets: [{
+        label: "จำนวนรายที่ตรวจพบ/จัดกลุ่ม",
+        data: csTags.map(t => t.count),
+        backgroundColor: [
+          "#64748b", "#0d9488", "#e11d48", "#2563eb",
+          "#94a3b8", "#d97706", "#4f46e5", "#059669"
+        ],
+        borderRadius: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { maxRotation: 28, minRotation: 12, font: { size: 11 } } },
+        y: { beginAtZero: true }
+      }
+    }
+  });
+
+  // Chart 7: Antibiotic & Antiviral Utilization (Horizontal Bar)
+  const atbTags = countAtbTags(filtered);
+  setChart("chart7Atb", {
+    type: "bar",
+    data: {
+      labels: atbTags.map(t => t.label),
+      datasets: [{
+        label: "จำนวนผู้ป่วยที่ได้รับยา (ราย)",
+        data: atbTags.map(t => t.count),
+        backgroundColor: "#0F766E",
+        borderRadius: 5
+      }]
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { beginAtZero: true } }
+    }
+  });
+
+  // Chart 8A: Admission Severity Vitals & WBC
+  const spo2Valid = filtered.filter(p => p.spo2Num !== null);
+  const hypoxemia = spo2Valid.filter(p => p.spo2Num < 90).length;
+
+  const rrValid = filtered.filter(p => p.rrNum !== null);
+  const tachypnea = rrValid.filter(p => p.rrNum >= 24).length;
+
+  const btValid = filtered.filter(p => p.btNum !== null);
+  const fever = btValid.filter(p => p.btNum >= 37.8).length;
+
+  const wbcValid = filtered.filter(p => p.wbcNum !== null);
+  const leukocytosis = wbcValid.filter(p => p.wbcNum > 12000).length;
+
+  const sevItems = [
+    { label: "SpO2 < 90%", cnt: hypoxemia, den: spo2Valid.length },
+    { label: "RR ≥ 24/min", cnt: tachypnea, den: rrValid.length },
+    { label: "Fever ≥ 37.8°C", cnt: fever, den: btValid.length },
+    { label: "WBC > 12,000", cnt: leukocytosis, den: wbcValid.length }
+  ];
+
+  document.getElementById("severityChips").innerHTML = sevItems.map(s => {
+    const p = s.den > 0 ? ((s.cnt / s.den) * 100).toFixed(1) : "0.0";
+    return `<div class="sev-chip"><span>${s.label}</span><strong class="mono">${s.cnt}/${s.den} (${p}%)</strong></div>`;
+  }).join("");
+
+  setChart("chart8Severity", {
+    type: "bar",
+    data: {
+      labels: sevItems.map(s => s.label),
+      datasets: [{
+        label: "ร้อยละที่มีความเสี่ยง (%)",
+        data: sevItems.map(s => s.den > 0 ? Number(((s.cnt / s.den) * 100).toFixed(1)) : 0),
+        backgroundColor: ["#e11d48", "#d97706", "#0284c7", "#4f46e5"],
+        borderRadius: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, max: 100, title: { display: true, text: "ร้อยละ (%)" } }
+      }
+    }
+  });
+
+  // Chart 8B: Mean LOS by Outcome
+  const meanLosByOutcome = outcomeKeys.map(k => {
+    const sub = filtered.filter(p => p.outcome === k);
+    if (!sub.length) return 0;
+    return Number((sub.reduce((a, b) => a + b.losNum, 0) / sub.length).toFixed(2));
+  });
+
+  setChart("chart8LosOutcome", {
+    type: "bar",
+    data: {
+      labels: outcomeKeys,
+      datasets: [{
+        label: "วันนอนเฉลี่ย (วัน)",
+        data: meanLosByOutcome,
+        backgroundColor: ["#059669", "#f59e0b", "#2563eb", "#e11d48", "#94a3b8"],
+        borderRadius: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: "วันนอนเฉลี่ย (วัน)" } }
+      }
+    }
+  });
+}
+
+function escapeHtml(str) {
+  if (!str) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function outcomeBadge(outcome) {
+  if (outcome === "Death") return `<span class="tag tag-death">${escapeHtml(outcome)}</span>`;
+  if (outcome === "Refer") return `<span class="tag tag-refer">${escapeHtml(outcome)}</span>`;
+  if (outcome === "D/C Advice again") return `<span class="tag tag-advice">${escapeHtml(outcome)}</span>`;
+  if (outcome === "D/C Improve") return `<span class="tag tag-improve">${escapeHtml(outcome)}</span>`;
+  return `<span class="tag tag-neutral">${escapeHtml(outcome)}</span>`;
+}
+
+function renderTable(filtered) {
+  const totalPages = Math.max(1, Math.ceil(filtered.length / state.pageSize));
+  if (state.page > totalPages) state.page = totalPages;
+
+  const start = (state.page - 1) * state.pageSize;
+  const rows = filtered.slice(start, start + state.pageSize);
+
+  const tbody = document.querySelector("#clinicalTable tbody");
+  tbody.innerHTML = rows.length === 0
+    ? '<tr><td colspan="11" class="center" style="padding:22px;color:var(--text-muted);">ไม่พบข้อมูลผู้ป่วยที่ตรงกับตัวกรอง</td></tr>'
+    : rows.map(p => {
+        const vs = [
+          p.bt ? `BT:${p.bt}` : "",
+          p.pr ? `PR:${p.pr}` : "",
+          p.rr ? `RR:${p.rr}` : "",
+          p.spo2 ? `SpO2:${p.spo2}%` : ""
+        ].filter(Boolean).join(" ");
+
+        return `
+          <tr>
+            <td class="mono"><strong>${escapeHtml(p.hn)}</strong></td>
+            <td>${escapeHtml(p.name)}</td>
+            <td>${escapeHtml(p.month)}</td>
+            <td class="num mono">${p.ageNum !== null ? p.ageNum : "-"}</td>
+            <td class="cell-multi">${escapeHtml(p.ud || "-")}</td>
+            <td class="mono" style="font-size:11.5px;">${escapeHtml(vs || "-")}</td>
+            <td class="center">${p.ett === 1 ? '<span class="tag tag-ett">Yes</span>' : '<span style="color:var(--text-muted);">-</span>'}</td>
+            <td class="cell-multi">${escapeHtml(p.cs || "-")}</td>
+            <td class="cell-multi">${escapeHtml(p.atb || "-")}</td>
+            <td>${outcomeBadge(p.outcome)}</td>
+            <td class="num mono"><strong>${p.losNum}</strong></td>
+          </tr>
+        `;
+      }).join("");
+
+  document.getElementById("tableSummaryText").textContent =
+    `พบข้อมูลทั้งหมด ${filtered.length} รายการ (จากฐานข้อมูล 192 รายใน 11 เดือน)`;
+  document.getElementById("paginationInfo").textContent =
+    `แสดง ${filtered.length === 0 ? 0 : start + 1}–${Math.min(start + state.pageSize, filtered.length)} จาก ${filtered.length} รายการ`;
+  document.getElementById("pageLabel").textContent = `หน้า ${state.page} / ${totalPages}`;
+  document.getElementById("prevPageBtn").disabled = state.page <= 1;
+  document.getElementById("nextPageBtn").disabled = state.page >= totalPages;
+}
+
+function exportCsv(filtered) {
+  const headers = ["HN", "ชื่อ-สกุล", "เดือน", "อายุ", "Underlying", "BT", "PR", "RR", "SpO2", "On ETT", "ผล C/S", "ATB", "สถานะจำหน่าย", "วันนอน"];
+  const lines = [headers.join(",")];
+  filtered.forEach(p => {
+    const vals = [
+      p.hn, p.name, p.month, p.ageNum ?? "", p.ud,
+      p.bt, p.pr, p.rr, p.spo2, p.ett === 1 ? "Yes" : "No",
+      p.cs, p.atb, p.outcome, p.losNum
+    ].map(v => `"${String(v ?? "").replace(/"/g, '""').replace(/\r?\n/g, " ")}"`);
+    lines.push(vals.join(","));
+  });
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `pneumonia_surveillance_2569_${state.month}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function updateDashboard() {
+  const filtered = getFilteredPatients();
+  renderKpiStrip(filtered);
+  renderAllCharts(filtered);
+  renderTable(filtered);
+}
+
+// Listeners
+document.getElementById("monthFilter").addEventListener("change", e => {
+  state.month = e.target.value;
+  state.page = 1;
+  updateDashboard();
+});
+
+document.getElementById("ageFilter").addEventListener("change", e => {
+  state.ageGroup = e.target.value;
+  state.page = 1;
+  updateDashboard();
+});
+
+document.getElementById("outcomeFilter").addEventListener("change", e => {
+  state.outcome = e.target.value;
+  state.page = 1;
+  updateDashboard();
+});
+
+document.getElementById("globalSearch").addEventListener("input", e => {
+  state.search = e.target.value;
+  state.page = 1;
+  updateDashboard();
+});
+
+document.getElementById("pageSizeSelect").addEventListener("change", e => {
+  state.pageSize = parseInt(e.target.value, 10) || 30;
+  state.page = 1;
+  renderTable(getFilteredPatients());
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  state.month = "ALL";
+  state.ageGroup = "ALL";
+  state.outcome = "ALL";
+  state.search = "";
+  state.page = 1;
+  document.getElementById("monthFilter").value = "ALL";
+  document.getElementById("ageFilter").value = "ALL";
+  document.getElementById("outcomeFilter").value = "ALL";
+  document.getElementById("globalSearch").value = "";
+  updateDashboard();
+});
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+  exportCsv(getFilteredPatients());
+});
+
+document.getElementById("prevPageBtn").addEventListener("click", () => {
+  if (state.page > 1) {
+    state.page--;
+    renderTable(getFilteredPatients());
+  }
+});
+
+document.getElementById("nextPageBtn").addEventListener("click", () => {
+  const totalPages = Math.max(1, Math.ceil(getFilteredPatients().length / state.pageSize));
+  if (state.page < totalPages) {
+    state.page++;
+    renderTable(getFilteredPatients());
+  }
+});
+
+initDashboard();
+</script>
+</body>
+</html>
