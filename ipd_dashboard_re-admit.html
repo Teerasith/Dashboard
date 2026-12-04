@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard อัตรา Re-admit ภายใน 28 วัน (ไม่ได้วางแผน)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Noto Sans Thai', sans-serif;
+      background-color: #f4f8fc;
+      color: #1e293b;
+    }
+    .kpi-card {
+      transition: all 0.2s ease;
+      border: 2px solid transparent;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+    .kpi-card.active {
+      border-color: #0284c7;
+      background-color: #ffffff;
+      box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.16);
+    }
+    .chart-box {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+    @media print {
+      body { background-color: #ffffff !important; }
+      .no-print { display: none !important; }
+      .kpi-card, .panel-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12">
+
+  <!-- Top Header -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-teal-400 flex items-center justify-center text-white shadow-sm shrink-0">
+          <i data-lucide="repeat" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-800 leading-tight">Dashboard อัตรา Re-admit ภายใน 28 วัน (ไม่ได้วางแผน)</h1>
+          <p class="text-xs text-slate-500">ตัวชี้วัดคุณภาพบริการผู้ป่วยใน • เกณฑ์เป้าหมาย &lt; 5.00% • ซิงค์ข้อมูลผ่านลิงก์ CSV ของ Google Sheets</p>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex flex-wrap items-center gap-2.5 no-print">
+        <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-2xs">
+          <i data-lucide="calendar" class="w-4 h-4 text-sky-600"></i>
+          <span class="text-xs font-medium text-slate-600">ปีงบประมาณ:</span>
+          <select id="yearSelector" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer"></select>
+        </div>
+
+        <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0d8a7a] hover:bg-[#0a7366] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          พิมพ์รายงาน
+        </button>
+
+        <button onclick="exportReadmitCSV()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#263244] hover:bg-[#1b2432] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          Export CSV
+        </button>
+
+        <button onclick="syncFromGoogleSheetCSV()" id="syncBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0284c7] hover:bg-[#0369a1] text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          อัปเดตข้อมูลล่าสุด
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+
+    <!-- Status Banner -->
+    <div id="syncStatus" class="hidden rounded-xl px-4 py-3 text-xs font-medium flex items-center justify-between"></div>
+
+    <!-- 4 KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpiGrid">
+      <div class="kpi-card active bg-white rounded-2xl p-5 shadow-xs cursor-pointer" onclick="selectKpi(this)">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500">อัตรา Re-admit รวม (%)</span>
+          <div class="w-8 h-8 rounded-lg bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center font-bold text-sm">%</div>
+        </div>
+        <div class="mt-3 flex items-center gap-2 flex-wrap">
+          <span id="kpiRateVal" class="text-3xl font-bold text-slate-800">-</span>
+          <span id="kpiTargetBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">-</span>
+        </div>
+        <p id="kpiRateSub" class="mt-2 text-xs text-slate-500">เป้าหมาย &lt; 5.00% | เฉลี่ยรายเดือน: -</p>
+      </div>
+
+      <div class="kpi-card bg-white rounded-2xl p-5 shadow-xs cursor-pointer" onclick="selectKpi(this)">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500">ผู้ป่วย Re-admit (ราย)</span>
+          <div class="w-8 h-8 rounded-lg bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <div class="mt-3 flex items-baseline gap-1.5">
+          <span id="kpiReadmitVal" class="text-3xl font-bold text-rose-600">-</span>
+          <span class="text-xs text-slate-400">ราย</span>
+        </div>
+        <p id="kpiReadmitSub" class="mt-2 text-xs text-slate-500">สูงสุดเดือน: -</p>
+      </div>
+
+      <div class="kpi-card bg-white rounded-2xl p-5 shadow-xs cursor-pointer" onclick="selectKpi(this)">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500">ผู้ป่วยจำหน่ายทั้งหมด (ราย)</span>
+          <div class="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center">
+            <i data-lucide="users" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <div class="mt-3 flex items-baseline gap-1.5">
+          <span id="kpiDischargedVal" class="text-3xl font-bold text-slate-800">-</span>
+          <span class="text-xs text-slate-400">ราย</span>
+        </div>
+        <p id="kpiDischargedSub" class="mt-2 text-xs text-slate-500">ฐานคำนวณสะสมรายเดือน</p>
+      </div>
+
+      <div class="kpi-card bg-white rounded-2xl p-5 shadow-xs cursor-pointer" onclick="selectKpi(this)">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500">เดือนที่อัตราสูงสุด / ต่ำสุด</span>
+          <div class="w-8 h-8 rounded-lg bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center">
+            <i data-lucide="activity" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <div class="mt-3">
+          <div id="kpiPeakVal" class="text-2xl font-bold text-amber-600">-</div>
+          <p id="kpiLowVal" class="mt-2 text-xs text-emerald-700 font-medium">-</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 1: Chart 1 (Line Trend vs Target) & Chart 2 (Combo Bar + Line) -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="panel-card bg-white rounded-2xl p-5 shadow-xs border border-slate-100">
+        <div class="mb-3">
+          <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+            1. แนวโน้มอัตรา Re-admit ภายใน 28 วัน รายเดือน เทียบเกณฑ์เป้าหมาย (&lt; 5%)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">ติดตามความผันผวนรายเดือนตลอดปีงบประมาณ</p>
+        </div>
+        <div class="chart-box">
+          <canvas id="rateLineChart"></canvas>
+        </div>
+      </div>
+
+      <div class="panel-card bg-white rounded-2xl p-5 shadow-xs border border-slate-100">
+        <div class="mb-3">
+          <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            2. จำนวนผู้ป่วย Re-admit รายเดือน (แท่ง) และอัตรา (%) (เส้น)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">เปรียบเทียบจำนวนรายที่กลับซ้ำจริงในแต่ละเดือนควบคู่กับอัตราส่วน</p>
+        </div>
+        <div class="chart-box">
+          <canvas id="readmitComboChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 2: Chart 3 (Discharged Volume Bar) & Chart 4 (Quarterly Comparison) -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="panel-card bg-white rounded-2xl p-5 shadow-xs border border-slate-100">
+        <div class="mb-3">
+          <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+            3. จำนวนผู้ป่วยจำหน่ายทั้งหมดรายเดือน (ราย)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">แสดงฐานผู้ป่วยจำหน่ายแต่ละเดือนที่ใช้เป็นตัวหารคำนวณอัตรา</p>
+        </div>
+        <div class="chart-box">
+          <canvas id="dischargedBarChart"></canvas>
+        </div>
+      </div>
+
+      <div class="panel-card bg-white rounded-2xl p-5 shadow-xs border border-slate-100">
+        <div class="mb-3">
+          <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+            4. เปรียบเทียบรายไตรมาส (Q1–Q4): อัตราเฉลี่ย (%) และยอด Re-admit (ราย)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Q1 (ต.ค.–ธ.ค.) | Q2 (ม.ค.–มี.ค.) | Q3 (เม.ย.–มิ.ย.) | Q4 (ก.ค.–ก.ย.)</p>
+        </div>
+        <div class="chart-box">
+          <canvas id="quarterChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 3: Chart 5 (Horizontal Ranked Bar by Month) & Summary Table -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="panel-card lg:col-span-2 bg-white rounded-2xl p-5 shadow-xs border border-slate-100">
+        <div class="mb-3">
+          <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            5. จัดอันดับอัตรา Re-admit รายเดือนจากมากไปน้อย (%)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">ช่วยชี้เป้าเดือนที่ควรทบทวนสาเหตุการกลับมานอนซ้ำ (Re-admit) ก่อน</p>
+        </div>
+        <div class="chart-box">
+          <canvas id="rankBarChart"></canvas>
+        </div>
+      </div>
+
+      <div class="panel-card bg-white rounded-2xl p-5 shadow-xs border border-slate-100 flex flex-col justify-between">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2 mb-3">
+            <i data-lucide="table" class="w-4 h-4 text-sky-600"></i>
+            ตารางสรุปรายเดือน
+          </h2>
+          <div class="overflow-y-auto max-h-[260px] border border-slate-100 rounded-xl">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 sticky top-0">
+                <tr>
+                  <th class="py-2 px-2.5">เดือน</th>
+                  <th class="py-2 px-2 text-right">Re-admit</th>
+                  <th class="py-2 px-2 text-right">จำหน่าย</th>
+                  <th class="py-2 px-2.5 text-right">อัตรา</th>
+                </tr>
+              </thead>
+              <tbody id="summaryTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>เกณฑ์ตัวชี้วัด:</span>
+          <span class="font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">&lt; 5.00% (ผ่านเกณฑ์)</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+// ============================================================================
+// 1. ตั้งค่าลิงก์ CSV ของ GOOGLE SHEETS ตรงนี้
+// ============================================================================
+// รองรับ 2 รูปแบบ:
+// A) แยกปีงบประมาณ (เช่น ปี 69 และ ปี 70) จากลิงก์ Published CSV ของแต่ละชีต
+// B) หรือวางลิงก์เดียวใน SINGLE_CSV_URL (เช่น ชีต All)
+const GOOGLE_SHEET_CSV_CONFIG = {
+  singleCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSjTqFoaZzMi1BoIQq4dGbQZXlZN8S3evTXvox9Ki73UZTLTtzi7rTT5da44-IkgD0tsHxW0IJOiQjS/pub?output=csv", // ตัวอย่าง: "https://docs.google.com/spreadsheets/d/e/.../pub?gid=0&single=true&output=csv"
+  byYear: {
+    "ปีงบ 2569": "", // วางลิงก์ CSV ของปี 69 ที่นี่
+    "ปีงบ 2570": ""  // วางลิงก์ CSV ของปี 70 ที่นี่
+  },
+  targetRate: 5.0,
+  autoSyncOnLoad: false // เปลี่ยนเป็น true เพื่อให้ดึงข้อมูล CSV อัตโนมัติทันทีที่เปิดหน้าเว็บ
+};
+
+const MONTHS_FY = ['ต.ค.', 'พ.ย.', 'ธ.ค.', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.'];
+
+// ============================================================================
+// 2. ข้อมูลตั้งต้นจากไฟล์ Re-admit_ภายใน_28_ว_น_DB_ป_69.csv
+// ============================================================================
+let READMIT_DATA = {
+  "ปีงบ 2569": {
+    target: 5.0,
+    months: [...MONTHS_FY],
+    rate:       [1.10, 1.09, 1.89, 1.02, 2.30, 1.36, 2.21, 1.40, 0.90, 1.22, 3.10, 2.10],
+    readmit:    [2,    2,    3,    2,    5,    3,    5,    3,    2,    3,    8,    5],
+    discharged: [181,  183,  158,  195,  212,  220,  226,  203,  215,  245,  252,  259]
+  },
+  "ปีงบ 2570": {
+    target: 5.0,
+    months: [...MONTHS_FY],
+    rate:       [null, null, null, null, null, null, null, null, null, null, null, null],
+    readmit:    [null, null, null, null, null, null, null, null, null, null, null, null],
+    discharged: [null, null, null, null, null, null, null, null, null, null, null, null]
+  }
+};
+
+// ============================================================================
+// 3. PARSER & SYNC ลิงก์ CSV จาก GOOGLE SHEETS
+// ============================================================================
+function parseReadmitCSV(csvText) {
+  const rows = Papa.parse(csvText, { skipEmptyLines: true }).data;
+  if (!rows || rows.length < 2) return null;
+
+  const header = rows[0].map(h => (h || '').trim());
+  const monthColIndices = MONTHS_FY.map(m => {
+    const exactIdx = header.findIndex(h => h === `ผลลัพธ์/${m}` || h === m);
+    if (exactIdx >= 0) return exactIdx;
+    return header.findIndex(h => h.includes(m));
+  });
+
+  let rateRow = null, readmitRow = null, dischargedRow = null;
+  let targetVal = GOOGLE_SHEET_CSV_CONFIG.targetRate || 5.0;
+
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    const indicator = (r[1] || r[0] || '').trim();
+    const targetRaw = (r[2] || '').replace(/[^0-9.]/g, '');
+    if (targetRaw && !isNaN(parseFloat(targetRaw))) targetVal = parseFloat(targetRaw);
+
+    if (indicator.includes('อัตรา Re-admit')) rateRow = r;
+    else if (indicator.includes('จำนวนผู้ป่วย Re-admit')) readmitRow = r;
+    else if (indicator.includes('จำนวนผู้ป่วยที่จำหน่าย')) dischargedRow = r;
+  }
+
+  const pickNums = (row, isInt = false) => monthColIndices.map(colIdx => {
+    if (colIdx < 0 || !row) return null;
+    const raw = String(row[colIdx] ?? '').replace(/%/g, '').trim();
+    if (raw === '' || raw === '-') return null;
+    const val = parseFloat(raw);
+    if (isNaN(val)) return null;
+    return isInt ? Math.round(val) : +val.toFixed(2);
+  });
+
+  const rates = pickNums(rateRow, false);
+  const readmits = pickNums(readmitRow, true);
+  const dischargedList = pickNums(dischargedRow, true);
+
+  // คำนวณ rate อัตโนมัติจาก readmit / discharged หากไม่ได้กรอก rate โดยตรง
+  const finalRates = rates.map((val, idx) => {
+    if (val !== null) return val;
+    const rCount = readmits[idx];
+    const dCount = dischargedList[idx];
+    if (rCount !== null && dCount && dCount > 0) {
+      return +((rCount / dCount) * 100).toFixed(2);
+    }
+    return null;
+  });
+
+  const hasAnyValue = [...finalRates, ...readmits, ...dischargedList].some(v => v !== null && v !== undefined);
+  if (!hasAnyValue) return null;
+
+  return {
+    target: targetVal,
+    months: [...MONTHS_FY],
+    rate: finalRates,
+    readmit: readmits,
+    discharged: dischargedList
+  };
+}
+
+async function syncFromGoogleSheetCSV() {
+  const sources = [];
+  if (GOOGLE_SHEET_CSV_CONFIG.singleCsvUrl && GOOGLE_SHEET_CSV_CONFIG.singleCsvUrl.trim()) {
+    sources.push({ yearKey: "ปีงบ 2569", url: GOOGLE_SHEET_CSV_CONFIG.singleCsvUrl.trim() });
+  }
+  for (const [yr, url] of Object.entries(GOOGLE_SHEET_CSV_CONFIG.byYear)) {
+    if (url && url.trim()) sources.push({ yearKey: yr, url: url.trim() });
+  }
+
+  if (sources.length === 0) {
+    showStatus('แสดงข้อมูลปัจจุบันจากไฟล์ฐาน (ปีงบ 2569) — วางลิงก์ CSV ของ Google Sheets ในตัวแปร GOOGLE_SHEET_CSV_CONFIG แล้วกดปุ่มนี้เพื่ออัปเดตสด', 'sky');
+    return;
+  }
+
+  showStatus(`กำลังอัปเดตข้อมูลจาก Google Sheets CSV (${sources.length} ลิงก์)...`, 'sky');
+  let synced = 0;
+
+  for (const src of sources) {
+    try {
+      const resp = await fetch(src.url);
+      const csvText = await resp.text();
+      const parsed = parseReadmitCSV(csvText);
+      if (parsed) {
+        READMIT_DATA[src.yearKey] = parsed;
+        synced++;
+      }
+    } catch (err) {
+      console.error('CSV sync error:', src.yearKey, err);
+    }
+  }
+
+  populateYearDropdown();
+  renderDashboard();
+  showStatus(`อัปเดตข้อมูลสำเร็จแล้ว ${synced} รายการจาก Google Sheets CSV`, 'emerald');
+}
+
+function showStatus(msg, color) {
+  const el = document.getElementById('syncStatus');
+  el.className = `rounded-xl px-4 py-3 text-xs font-medium flex items-center justify-between bg-${color}-50 border border-${color}-200 text-${color}-800`;
+  el.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.classList.add('hidden')" class="font-bold ml-4 cursor-pointer">✕</button>`;
+  el.classList.remove('hidden');
+}
+
+// ============================================================================
+// 4. EXPORT CSV
+// ============================================================================
+function exportReadmitCSV() {
+  const yr = document.getElementById('yearSelector').value;
+  const d = READMIT_DATA[yr];
+  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+  const lines = [
+    ['ปีงบประมาณ', 'เดือน', 'ผู้ป่วย Re-admit (ราย)', 'ผู้ป่วยจำหน่ายทั้งหมด (ราย)', 'อัตรา Re-admit (%)', 'เป้าหมาย (%)'].map(esc).join(',')
+  ];
+
+  d.months.forEach((m, i) => {
+    lines.push([
+      yr, m,
+      d.readmit[i] ?? '',
+      d.discharged[i] ?? '',
+      d.rate[i] !== null && d.rate[i] !== undefined ? Number(d.rate[i]).toFixed(2) : '',
+      d.target
+    ].map(esc).join(','));
+  });
+
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `readmit_28days_${yr.replace(/\s+/g, '_')}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ============================================================================
+// 5. RENDER KPI & 5 แผนภูมิกราฟ
+// ============================================================================
+let charts = {};
+
+function populateYearDropdown() {
+  const sel = document.getElementById('yearSelector');
+  const prev = sel.value;
+  sel.innerHTML = '';
+  Object.keys(READMIT_DATA).forEach(yr => {
+    const opt = document.createElement('option');
+    opt.value = yr;
+    opt.textContent = yr;
+    sel.appendChild(opt);
+  });
+  if (prev && READMIT_DATA[prev]) sel.value = prev;
+  else sel.value = "ปีงบ 2569";
+}
+
+function selectKpi(cardEl) {
+  document.querySelectorAll('.kpi-card').forEach(c => c.classList.remove('active'));
+  cardEl.classList.add('active');
+}
+
+function renderDashboard() {
+  const yr = document.getElementById('yearSelector').value;
+  const d = READMIT_DATA[yr];
+  const target = d.target ?? 5.0;
+
+  // กรองเฉพาะเดือนที่มีข้อมูลจริง
+  const validIndices = d.months
+    .map((_, i) => i)
+    .filter(i => d.rate[i] !== null || (d.readmit[i] !== null && d.discharged[i] !== null));
+
+  const labels = validIndices.map(i => d.months[i]);
+  const rates = validIndices.map(i => d.rate[i] ?? +(((d.readmit[i] || 0) / (d.discharged[i] || 1)) * 100).toFixed(2));
+  const readmits = validIndices.map(i => d.readmit[i] ?? 0);
+  const discharged = validIndices.map(i => d.discharged[i] ?? 0);
+
+  const totalReadmit = readmits.reduce((a, b) => a + b, 0);
+  const totalDischarged = discharged.reduce((a, b) => a + b, 0);
+  const overallRate = totalDischarged > 0 ? +((totalReadmit / totalDischarged) * 100).toFixed(2) : 0;
+  const avgMonthlyRate = rates.length > 0 ? +(rates.reduce((a, b) => a + b, 0) / rates.length).toFixed(2) : 0;
+
+  document.getElementById('kpiRateVal').textContent = `${overallRate.toFixed(2)}%`;
+  const badge = document.getElementById('kpiTargetBadge');
+  if (overallRate < target) {
+    badge.textContent = `ผ่านเกณฑ์ (< ${target}%)`;
+    badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+  } else {
+    badge.textContent = `เกินเกณฑ์ (≥ ${target}%)`;
+    badge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+  }
+  document.getElementById('kpiRateSub').textContent = `เป้าหมาย < ${target.toFixed(2)}% | เฉลี่ยรายเดือน: ${avgMonthlyRate.toFixed(2)}%`;
+
+  document.getElementById('kpiReadmitVal').textContent = totalReadmit.toLocaleString('th-TH');
+  let maxRIdx = 0, minRIdx = 0;
+  rates.forEach((v, idx) => {
+    if (v > rates[maxRIdx]) maxRIdx = idx;
+    if (v < rates[minRIdx]) minRIdx = idx;
+  });
+  document.getElementById('kpiReadmitSub').textContent = `สูงสุด: ${labels[maxRIdx] || '-'} (${readmits[maxRIdx] ?? 0} ราย)`;
+
+  document.getElementById('kpiDischargedVal').textContent = totalDischarged.toLocaleString('th-TH');
+  document.getElementById('kpiDischargedSub').textContent = `นับรวม ${labels.length} เดือนที่มีข้อมูล`;
+
+  if (labels.length > 0) {
+    document.getElementById('kpiPeakVal').textContent = `สูงสุด ${labels[maxRIdx]} (${rates[maxRIdx].toFixed(2)}%)`;
+    document.getElementById('kpiLowVal').textContent = `ต่ำสุด ${labels[minRIdx]} (${rates[minRIdx].toFixed(2)}%)`;
+  } else {
+    document.getElementById('kpiPeakVal').textContent = 'ยังไม่มีข้อมูล';
+    document.getElementById('kpiLowVal').textContent = 'รอการบันทึกข้อมูล';
+  }
+
+  // Chart 1: Line Trend vs Target (< 5%)
+  if (charts.line) charts.line.destroy();
+  charts.line = new Chart(document.getElementById('rateLineChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'อัตรา Re-admit (%)',
+          data: rates,
+          borderColor: '#0284c7',
+          backgroundColor: 'rgba(2, 132, 199, 0.14)',
+          borderWidth: 2.5,
+          tension: 0.35,
+          fill: true,
+          pointRadius: 4,
+          pointBackgroundColor: '#0284c7'
+        },
+        {
+          label: `เกณฑ์เป้าหมาย (${target}%)`,
+          data: labels.map(() => target),
+          borderColor: '#ef4444',
+          borderWidth: 2,
+          borderDash: [6, 5],
+          pointRadius: 0,
+          fill: false
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { y: { min: 0, max: 6, ticks: { callback: v => v + '%' } } },
+      plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } }
+    }
+  });
+
+  // Chart 2: Combo Bar (Re-admit count) + Line (Rate %)
+  if (charts.combo) charts.combo.destroy();
+  charts.combo = new Chart(document.getElementById('readmitComboChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          type: 'bar',
+          label: 'จำนวน Re-admit (ราย)',
+          data: readmits,
+          backgroundColor: 'rgba(244, 63, 94, 0.78)',
+          borderRadius: 6,
+          yAxisID: 'y'
+        },
+        {
+          type: 'line',
+          label: 'อัตรา Re-admit (%)',
+          data: rates,
+          borderColor: '#0d9488',
+          backgroundColor: '#0d9488',
+          borderWidth: 2.5,
+          tension: 0.35,
+          pointRadius: 4,
+          yAxisID: 'y1'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: 'จำนวน (ราย)' } },
+        y1: { beginAtZero: true, max: 5, position: 'right', grid: { drawOnChartArea: false }, ticks: { callback: v => v + '%' } }
+      },
+      plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } }
+    }
+  });
+
+  // Chart 3: Discharged Bar
+  if (charts.discharged) charts.discharged.destroy();
+  charts.discharged = new Chart(document.getElementById('dischargedBarChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'ผู้ป่วยจำหน่ายทั้งหมด (ราย)',
+        data: discharged,
+        backgroundColor: '#6366f1',
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { y: { beginAtZero: true } },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // Chart 4: Quarterly Comparison (Q1-Q4)
+  const quarters = [
+    { name: 'Q1 (ต.ค.-ธ.ค.)', idxs: [0, 1, 2] },
+    { name: 'Q2 (ม.ค.-มี.ค.)', idxs: [3, 4, 5] },
+    { name: 'Q3 (เม.ย.-มิ.ย.)', idxs: [6, 7, 8] },
+    { name: 'Q4 (ก.ค.-ก.ย.)', idxs: [9, 10, 11] }
+  ];
+  const qReadmitSums = quarters.map(q => q.idxs.reduce((s, i) => s + (d.readmit[i] || 0), 0));
+  const qRates = quarters.map(q => {
+    const rSum = q.idxs.reduce((s, i) => s + (d.readmit[i] || 0), 0);
+    const dSum = q.idxs.reduce((s, i) => s + (d.discharged[i] || 0), 0);
+    return dSum > 0 ? +((rSum / dSum) * 100).toFixed(2) : 0;
+  });
+
+  if (charts.quarter) charts.quarter.destroy();
+  charts.quarter = new Chart(document.getElementById('quarterChart'), {
+    type: 'bar',
+    data: {
+      labels: quarters.map(q => q.name),
+      datasets: [
+        {
+          label: 'ยอด Re-admit รายไตรมาส (ราย)',
+          data: qReadmitSums,
+          backgroundColor: '#14b8a6',
+          borderRadius: 6,
+          yAxisID: 'y'
+        },
+        {
+          type: 'line',
+          label: 'อัตราไตรมาส (%)',
+          data: qRates,
+          borderColor: '#f59e0b',
+          backgroundColor: '#f59e0b',
+          borderWidth: 2.5,
+          pointRadius: 5,
+          yAxisID: 'y1'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: 'จำนวน (ราย)' } },
+        y1: { beginAtZero: true, max: 5, position: 'right', grid: { drawOnChartArea: false }, ticks: { callback: v => v + '%' } }
+      },
+      plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } }
+    }
+  });
+
+  // Chart 5: Ranked Horizontal Bar (High to Low)
+  const ranked = labels.map((m, idx) => ({ m, r: rates[idx], cnt: readmits[idx] })).sort((a, b) => b.r - a.r);
+  if (charts.rank) charts.rank.destroy();
+  charts.rank = new Chart(document.getElementById('rankBarChart'), {
+    type: 'bar',
+    data: {
+      labels: ranked.map(x => `${x.m} (${x.cnt} ราย)`),
+      datasets: [{
+        label: 'อัตรา Re-admit (%)',
+        data: ranked.map(x => x.r),
+        backgroundColor: ranked.map(x => x.r >= 2.5 ? '#f59e0b' : '#0284c7'),
+        borderRadius: 6
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { x: { beginAtZero: true, max: 4, ticks: { callback: v => v + '%' } } },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // Summary Table
+  const tbody = document.getElementById('summaryTableBody');
+  tbody.innerHTML = '';
+  if (labels.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400">ยังไม่มีข้อมูลสำหรับ${yr}</td></tr>`;
+  } else {
+    labels.forEach((m, idx) => {
+      tbody.innerHTML += `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-2 px-2.5 font-semibold text-slate-700">${m}</td>
+          <td class="py-2 px-2 text-right text-rose-600 font-medium">${readmits[idx]}</td>
+          <td class="py-2 px-2 text-right text-slate-600">${discharged[idx].toLocaleString('th-TH')}</td>
+          <td class="py-2 px-2.5 text-right font-bold text-sky-700">${rates[idx].toFixed(2)}%</td>
+        </tr>`;
+    });
+  }
+}
+
+document.getElementById('yearSelector').addEventListener('change', renderDashboard);
+lucide.createIcons();
+populateYearDropdown();
+renderDashboard();
+if (GOOGLE_SHEET_CSV_CONFIG.autoSyncOnLoad) syncFromGoogleSheetCSV();
+</script>
+</body>
+</html>
