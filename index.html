@@ -408,6 +408,168 @@ html[data-theme="dark"]{
   object-fit: cover;
   border-radius: 10px;
 }
+/* 1. จัดการ์ด KPI 8 ช่อง ให้เรียงเป็นตาราง 4 คอลัมน์ (ปรับเป็น 2 หรือ 3 ได้ตามหน้าจอ) */
+.ipd-kpi-grid-8 {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  align-items: stretch !important;
+}
+
+/* 2. จัดกล่อง 2 คอลัมน์ด้านล่าง (แนวโน้มรายเดือน + กระบวนการเวชระเบียน) ให้เรียงข้างกัน */
+.ipd-two-col {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  align-items: start !important;
+}
+
+/* 3. ป้องกันการ์ดและข้อความข้างในไม่ให้ยืดหรือหดผิดรูป */
+.ipd-kpi-grid-8 > *,
+.ipd-two-col > * {
+  min-width: 0 !important;
+}
+
+/* 4. รองรับหน้าจอขนาดเล็ก / จอแบ่งครึ่งข้าง Sidebar */
+@media (max-width: 1200px) {
+  .ipd-kpi-grid-8 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .ipd-two-col {
+    grid-template-columns: 1fr !important;
+  }
+}
+/* 1. กรอบและพื้นหลังของการ์ด KPI ทั้ง 8 ใบ */
+.ipd-kpi-card {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  border-radius: 14px !important;
+  padding: 14px 16px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+}
+
+.ipd-kpi-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  font-size: 13px !important;
+  color: #cbd5e1 !important;
+}
+
+.ipd-kpi-icon {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  flex-shrink: 0 !important;
+}
+
+.ipd-kpi-val {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  color: #f8fafc !important;
+  line-height: 1.25 !important;
+}
+
+/* 2. กรอบการ์ดใหญ่ (กราฟแนวโน้ม, กระบวนการเวชระเบียน, สิทธิการรักษา) */
+.ipd-card {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  border-radius: 16px !important;
+  padding: 16px 18px !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28) !important;
+  overflow: hidden !important;
+}
+
+.ipd-card-title {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  color: #f1f5f9 !important;
+  margin-bottom: 12px !important;
+}
+
+.ipd-card-sub {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  color: #94a3b8 !important;
+}
+
+/* 3. คุมขนาดกราฟ Canvas ไม่ให้ล้นหรือใหญ่เกินไป */
+.ipd-card canvas,
+#ipdTrendCanvas {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 230px !important;
+  max-height: 250px !important;
+}
+
+/* 4. แถบปุ่มกรองช่วงเวลาและปุ่ม Excel */
+.ipd-filter-bar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  margin-bottom: 14px !important;
+}
+
+.ipd-filter-group {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.ipd-btn {
+  padding: 6px 12px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  background: rgba(30, 41, 59, 0.9) !important;
+  color: #e2e8f0 !important;
+  font-size: 12px !important;
+  cursor: pointer !important;
+}
+
+.ipd-btn.is-active,
+.ipd-btn.is-toggle-on {
+  background: #2563eb !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+}
+/* บังคับให้พื้นที่กราฟโดนัท/วงกลมเป็นสี่เหลี่ยมจัตุรัส ขนาดเล็กลง และไม่ถูกกฎ canvas เดิมทับ */
+.ipd-card canvas[id*="donut" i],
+.ipd-card canvas[id*="pie" i],
+.ipd-card canvas[id*="right" i],
+.ipd-donut-wrap canvas,
+.ipd-chart-donut canvas {
+  width: 170px !important;
+  height: 170px !important;
+  max-width: 170px !important;
+  max-height: 170px !important;
+  aspect-ratio: 1 / 1 !important;
+  flex: 0 0 170px !important;
+}
+
+/* ถ้าโครงสร้างกราฟโดนัทอยู่ซ้าย รายการสิทธิอยู่ขวา ให้จัดเรียงให้อยู่แถวเดียวกันอย่างสวยงาม */
+.ipd-donut-row,
+.ipd-right-wrap {
+  display: flex !important;
+  align-items: center !important;
+  gap: 24px !important;
+}
 </style>
 <style>
 :root{
