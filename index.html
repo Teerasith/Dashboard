@@ -367,6 +367,47 @@ a:hover .modern-icon-box, button:hover .modern-icon-box {
   transform: none !important;
   opacity: 1 !important;
 }
+--r:8px;
+}
+html[data-theme="dark"]{
+  /* ... โค้ดเดิมของคุณ ... */
+}
+
+/* ===== วางโค้ดปรับระยะห่างเมนูและรูปด้านล่างต่อตรงนี้ได้เลย ===== */
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nav > a {
+  padding-top: 9px !important;
+  padding-bottom: 9px !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.nav .modern-icon-box {
+  width: 34px !important;
+  height: 34px !important;
+}
+
+.nav-lbl {
+  margin-top: 4px !important;
+  margin-bottom: 4px !important;
+}
+
+.side-foot {
+  margin-top: 8px !important;
+  padding-top: 4px !important;
+}
+
+.side-foot .ward-photo img {
+  max-height: 95px;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+}
 </style>
 <style>
 :root{
