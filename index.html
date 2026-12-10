@@ -307,7 +307,6 @@ a:hover .modern-icon-box, button:hover .modern-icon-box {
   transform: translateY(-2px) !important;
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.09) !important;
 }
-/* พื้นหลังการ์ด KPI ที่ 1 - 8 สไตล์พาสเทลไล่สีอ่อน (เหมือนรูปที่ 2) */
 #kpiGrid .kpi-card-btn {
   border-radius: 18px !important;
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05) !important;
@@ -350,6 +349,22 @@ a:hover .modern-icon-box, button:hover .modern-icon-box {
 #kpiGrid .kpi-card-btn:nth-child(8) {
   background: linear-gradient(135deg, #ffedd5 0%, #fef3c7 100%) !important;
   border-color: #fdba74 !important;
+}
+#kpiGrid .kpi-card-btn:nth-child(9) {
+  background: linear-gradient(135deg, #ecfccb 0%, #d9f99d 100%) !important;
+  border-color: #a3e635 !important;
+}
+#kpiGrid .kpi-card-btn:nth-child(10) {
+  background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%) !important;
+  border-color: #818cf8 !important;
+}
+#kpiGrid .kpi-card-btn:nth-child(11) {
+  background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%) !important;
+  border-color: #fb7185 !important;
+}
+#kpiGrid .kpi-card-btn:nth-child(12) {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
+  border-color: #fbbf24 !important;
 }
 /* เพิ่มความหนาขอบการ์ด KPI ที่ถูกเลือกให้ชัดขึ้น ค้างไว้จนกว่าจะกดอันใหม่ */
   #kpiGrid .kpi-card-btn.is-picked,
@@ -409,7 +424,8 @@ html[data-theme="dark"]{
   border-radius: 10px;
 }
 /* 1. จัดการ์ด KPI 8 ช่อง ให้เรียงเป็นตาราง 4 คอลัมน์ (ปรับเป็น 2 หรือ 3 ได้ตามหน้าจอ) */
-.ipd-kpi-grid-8 {
+.ipd-kpi-grid-8,
+.ipd-kpi-grid-12 {
   display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   gap: 12px !important;
@@ -426,13 +442,15 @@ html[data-theme="dark"]{
 
 /* 3. ป้องกันการ์ดและข้อความข้างในไม่ให้ยืดหรือหดผิดรูป */
 .ipd-kpi-grid-8 > *,
+.ipd-kpi-grid-12 > *,
 .ipd-two-col > * {
   min-width: 0 !important;
 }
 
 /* 4. รองรับหน้าจอขนาดเล็ก / จอแบ่งครึ่งข้าง Sidebar */
 @media (max-width: 1200px) {
-  .ipd-kpi-grid-8 {
+  .ipd-kpi-grid-8,
+  .ipd-kpi-grid-12 {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
   .ipd-two-col {
@@ -1498,26 +1516,192 @@ nav .nav-lbl {
       <span><b>หมายเหตุ:</b> ข้อมูลเป็นข้อมูลเบื้องต้น อาจมีการเปลี่ยนแปลง | กลุ่มการพยาบาล โรงพยาบาลโนนสัง</span>
     </footer>
 	<section id="kpi" class="page-view" style="display:none;">
-  <div id="kpiGrid" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px; margin-bottom:20px;">
-    <button type="button" class="kpi-card-btn" data-kpi-src="1.html" style="padding:28px 16px; border-radius:14px; border:1px solid #e2e8f0; background:#fff; cursor:pointer; font-weight:700; color:#dc2626;">KPI ที่ 1</button>
-    <button type="button" class="kpi-card-btn" data-kpi-src="2.html" style="padding:28px 16px; border-radius:14px; border:1px solid #e2e8f0; background:#fff; cursor:pointer; font-weight:700; color:#dc2626;">KPI ที่ 2</button>
-    <button type="button" class="kpi-card-btn" data-kpi-src="3.html" style="padding:28px 16px; border-radius:14px; border:1px solid #e2e8f0; background:#fff; cursor:pointer; font-weight:700; color:#dc2626;">KPI ที่ 3</button>
-    <button type="button" class="kpi-card-btn" data-kpi-src="4.html" style="padding:28px 16px; border-radius:14px; border:1px solid #e2e8f0; background:#fff; cursor:pointer; font-weight:700; color:#dc2626;">KPI ที่ 4</button>
-    <button type="button" class="kpi-card-btn" data-kpi-src="5.html" style="padding:28px 16px; border-radius:14px; border:1px solid #e2e8f0; background:#fff; cursor:pointer; font-weight:700; color:#dc2626;">KPI ที่ 5</button>
-    <button type="button" class="kpi-card-btn" data-kpi-src="6.html" style="padding:28px 16px; border-radius:14px; border:1px solid #e2e8f0; background:#fff; cursor:pointer; font-weight:700; color:#dc2626;">KPI ที่ 6</button>
-    <button type="button" class="kpi-card-btn" data-kpi-src="7.html" style="padding:28px 16px; border-radius:14px; border:1px solid #e2e8f0; background:#fff; cursor:pointer; font-weight:700; color:#dc2626;">KPI ที่ 7</button>
-    <button type="button" class="kpi-card-btn" data-kpi-src="8.html" style="padding:28px 16px; border-radius:14px; border:1px solid #e2e8f0; background:#fff; cursor:pointer; font-weight:700; color:#dc2626;">KPI ที่ 8</button>
-  </div>
+  <div id="kpiGrid" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px; margin-bottom:20px;"></div>
 
-  <div id="kpiViewerBox" style="background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:20px; min-height:360px;">
-    <div id="kpiPlaceholder" style="text-align:center; padding:60px 16px; color:#dc2626; font-weight:700; line-height:1.8;">
-      เนื้อหา Dashboard KPI นั้นๆ<br>
-      โดยนำไฟล์ 1-8.html มาแปะใส่ในช่อง KPI 1-8<br>
-      (คลิกเลือก KPI ที่ 1–8 ด้านบนเพื่อเปิดดู)
+  <div id="kpiViewerBox" style="background:#fff; border:1px solid #e2e8f0; border-radius:14px; overflow:hidden; min-height:680px; font-family:inherit;">
+    <div id="kpiBar" style="display:none; align-items:center; justify-content:space-between; gap:12px; padding:10px 16px; background:#f8fafc; border-bottom:1px solid #e2e8f0; font-size:13px; font-family:inherit;">
+      <span id="kpiLabel" style="font-weight:600; color:#0f172a; font-family:inherit;"></span>
+      <a id="kpiExt" href="#" target="_blank" rel="noopener noreferrer" style="display:none; color:#2563eb; text-decoration:none; font-weight:600; font-family:inherit;">เปิดในแท็บใหม่ ↗</a>
     </div>
-    <iframe id="kpiFrame" src="" style="display:none; width:100%; min-height:680px; border:0; border-radius:10px;"></iframe>
-  </div>
-</section>
+    <div id="kpiEmpty" style="height:680px; display:flex; align-items:center; justify-content:center; padding:24px; text-align:center; color:#64748b; font-weight:600; line-height:1.8; font-size:14px; font-family:inherit;">
+      คลิกเลือกการ์ด KPI ที่ 1–12 ด้านบนเพื่อเปิดดู Dashboard
+    </div>
+    <iframe id="kpiFrame" src="" style="display:none; width:100%; height:780px; border:0;"></iframe>
+   </div>
+   <script>
+(function () {
+  const KPI_ITEMS = [
+    { no: 1,  title: 'ข้อมูลการส่งต่อผู้ป่วยใน', src: 'ipd_referral_executive_dashboard.html', ready: true },
+    { no: 2,  title: 'สรุปข้อมูลผู้ป่วยใน', src: 'ipd_executive_dashboard.html', ready: true },
+    { no: 3,  title: 'Re-admit ภายใน 28 วัน', src: 'ipd_dashboard_re_admit.html', ready: true },
+    { no: 4,  title: 'Sepsis', src: '', ready: false },
+    { no: 5,  title: 'อัตรา Pneumonia', src: 'ipd_pneumonia_executive_dashboard.html', ready: true },
+    { no: 6,  title: 'อัตรา DM admit', src: '', ready: false },
+    { no: 7,  title: 'Diarrhea', src: 'ipd_diarrhea_dashboard.html', ready: true },
+    { no: 8,  title: 'อัตราความพึงพอใจ', src: 'ipd_patient_satisfaction_dashboard.html', ready: true },
+    { no: 9,  title: 'KPI ที่ 9 (รอระบุชื่อตัวชี้วัด)', src: '', ready: false },
+    { no: 10, title: 'KPI ที่ 10 (รอระบุชื่อตัวชี้วัด)', src: '', ready: false },
+    { no: 11, title: 'KPI ที่ 11 (รอระบุชื่อตัวชี้วัด)', src: '', ready: false },
+    { no: 12, title: 'KPI ที่ 12 (รอระบุชื่อตัวชี้วัด)', src: '', ready: false }
+  ];
+  window.KPI_ITEMS = KPI_ITEMS;
+
+  const KPI_STYLE_BY_NO = {
+    1:  { bg: '#e0f2fe', border: '#bae6fd', icon: 'ambulance',       desc: 'ระบบส่งต่อผู้ป่วยใน' },
+    2:  { bg: '#dcfce7', border: '#bbf7d0', icon: 'bed-double',      desc: 'ภาพรวมข้อมูลผู้ป่วยใน' },
+    3:  { bg: '#fef9c3', border: '#fef08a', icon: 'rotate-ccw',      desc: 'กลับมารักษาซ้ำภายใน 28 วัน' },
+    4:  { bg: '#f3e8ff', border: '#e9d5ff', icon: 'biohazard',       desc: 'ตัวชี้วัด Sepsis' },
+    5:  { bg: '#cffafe', border: '#a5f3fc', icon: 'wind',            desc: 'ตัวชี้วัด Pneumonia' },
+    6:  { bg: '#ffe4e6', border: '#fecdd3', icon: 'droplets',        desc: 'ตัวชี้วัด DM admit' },
+    7:  { bg: '#e0e7ff', border: '#c7d2fe', icon: 'shield-alert',    desc: 'ตัวชี้วัด Diarrhea' },
+    8:  { bg: '#ffedd5', border: '#fed7aa', icon: 'heart-handshake', desc: 'ความพึงพอใจผู้ป่วยใน' },
+    9:  { bg: '#ecfccb', border: '#d9f99d', icon: 'activity',        desc: 'รอระบุรายละเอียดตัวชี้วัด' },
+    10: { bg: '#dbeafe', border: '#bfdbfe', icon: 'activity',        desc: 'รอระบุรายละเอียดตัวชี้วัด' },
+    11: { bg: '#fce7f3', border: '#fbcfe8', icon: 'activity',        desc: 'รอระบุรายละเอียดตัวชี้วัด' },
+    12: { bg: '#fef3c7', border: '#fde68a', icon: 'activity',        desc: 'รอระบุรายละเอียดตัวชี้วัด' }
+  };
+
+  function getIconSvg(type) {
+    const base = 'width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+    const map = {
+      'ambulance': `<svg ${base}><path d="M10 10H6"/><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>`,
+      'bed-double': `<svg ${base}><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/></svg>`,
+      'rotate-ccw': `<svg ${base}><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
+      'biohazard': `<svg ${base}><circle cx="12" cy="11.9" r="2"/><path d="M6.7 3.4c-.9 2.5 0 5.2 2.2 6.7C6.5 9 3.7 9.6 2 11.6"/><path d="m8.9 10.1 1.4.8"/><path d="M17.3 3.4c.9 2.5 0 5.2-2.2 6.7 2.4-1.2 5.2-.6 6.9 1.5"/><path d="m15.1 10.1-1.4.8"/><path d="M16.7 20.8c-2.6-.4-4.6-2.6-4.7-5.3-.2 2.6-2.1 4.8-4.7 5.2"/><path d="M12 13.9v1.6"/></svg>`,
+      'wind': `<svg ${base}><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>`,
+      'droplets': `<svg ${base}><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>`,
+      'shield-alert': `<svg ${base}><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>`,
+      'heart-handshake': `<svg ${base}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`,
+      'activity': `<svg ${base}><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`
+    };
+    return map[type] || map['activity'];
+  }
+
+  function buildKpiCards() {
+    const sec = document.getElementById('kpi');
+    const grid = document.getElementById('kpiGrid');
+    if (!sec || !grid) return;
+    sec.style.setProperty('background', '#ffffff', 'important');
+    sec.style.setProperty('background-color', '#ffffff', 'important');
+    grid.style.setProperty('background', '#ffffff', 'important');
+    grid.style.setProperty('background-color', '#ffffff', 'important');
+
+    sec.querySelectorAll(':scope > div:not(#kpiModuleHeader):not(#kpiGrid)').forEach(el => {
+      el.style.setProperty('background', '#ffffff', 'important');
+      el.style.setProperty('background-color', '#ffffff', 'important');
+    });
+    if (!document.getElementById('kpiModuleHeader')) {
+      const header = document.createElement('div');
+      header.id = 'kpiModuleHeader';
+      header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding:14px 18px;border-radius:14px;background:#ffffff;border:1px solid #cbd5e1;box-shadow:0 2px 6px rgba(15,23,42,0.06);';
+      header.innerHTML = `
+        <div style="width:100%;max-width:100%;">
+          <h2 style="margin:0;font-size:20px;font-weight:700;color:#0f172a !important;font-family:inherit;white-space:normal;word-break:break-word;">ตัวชี้วัดคุณภาพและความปลอดภัยผู้ป่วยใน (KPI 1–12)</h2>
+          <div style="font-size:13px;color:#475569 !important;margin-top:3px;font-family:inherit;white-space:normal;">คลิกการ์ดเพื่อเปิด Dashboard รายตัวชี้วัดด้านล่าง</div>
+        </div>
+      `;
+      sec.insertBefore(header, grid);
+    }
+
+    grid.innerHTML = KPI_ITEMS.map(it => {
+      const st = KPI_STYLE_BY_NO[it.no] || { bg: '#f8fafc', border: '#e2e8f0', icon: 'activity', desc: '' };
+      return `
+        <button type="button" class="new-kpi-card" data-no="${it.no}"
+          style="text-align:left;cursor:pointer;background:${st.bg};border:2px solid ${st.border};border-radius:16px;padding:16px;font-family:inherit;display:flex;flex-direction:column;justify-content:space-between;gap:12px;transition:transform .15s,box-shadow .15s;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+            <div>
+              <div style="font-size:11px;font-weight:700;color:#0284c7;margin-bottom:4px;">KPI ที่ ${it.no}</div>
+              <div style="font-size:15px;font-weight:700;color:#0f172a;line-height:1.35;">${it.title}</div>
+              ${st.desc ? `<div style="font-size:12px;color:#475569;margin-top:4px;line-height:1.35;">${st.desc}</div>` : ''}
+            </div>
+            <span style="width:36px;height:36px;flex-shrink:0;border-radius:10px;background:rgba(255,255,255,0.85);color:#0284c7;display:inline-flex;align-items:center;justify-content:center;">
+              ${getIconSvg(st.icon)}
+            </span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;font-size:12px;">
+            <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;background:${it.ready ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.55)'};color:${it.ready ? '#15803d' : '#64748b'};">
+              ${it.ready ? '● พร้อมเปิดดู' : '○ รอเพิ่มข้อมูล'}
+            </span>
+            <span style="font-weight:700;color:${it.ready ? '#0284c7' : '#94a3b8'};">${it.ready ? 'เปิดดู →' : 'ยังไม่เปิด'}</span>
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('.new-kpi-card').forEach(btn => {
+      btn.addEventListener('click', function () {
+        openKpiByNo(Number(this.getAttribute('data-no')));
+      });
+    });
+  }
+
+  function openKpiByNo(no) {
+    const it = KPI_ITEMS.find(x => Number(x.no) === Number(no));
+    if (!it) return;
+
+    document.querySelectorAll('.new-kpi-card').forEach(btn => {
+      const selected = Number(btn.getAttribute('data-no')) === Number(no);
+      if (selected) {
+        btn.style.setProperty('box-shadow', '0 0 0 4px #0284c7, 0 8px 18px rgba(2, 132, 199, 0.22)', 'important');
+        btn.style.setProperty('outline', '2px solid #0369a1', 'important');
+        btn.style.setProperty('transform', 'translateY(-2px)', 'important');
+      } else {
+        btn.style.setProperty('box-shadow', 'none', 'important');
+        btn.style.setProperty('outline', 'none', 'important');
+        btn.style.setProperty('transform', 'none', 'important');
+      }
+    });
+
+    const bar = document.getElementById('kpiBar');
+    const label = document.getElementById('kpiLabel');
+    const ext = document.getElementById('kpiExt');
+    const empty = document.getElementById('kpiEmpty');
+    const frame = document.getElementById('kpiFrame');
+
+    if (bar) bar.style.display = 'flex';
+    if (label) label.textContent = `KPI ที่ ${it.no}: ${it.title}`;
+
+    if (it.ready && it.src) {
+      if (ext) {
+        ext.href = it.src;
+        ext.style.display = 'inline-block';
+      }
+      if (empty) empty.style.display = 'none';
+      if (frame) {
+        frame.style.display = 'block';
+        frame.src = it.src;
+      }
+    } else {
+      if (ext) ext.style.display = 'none';
+      if (frame) {
+        frame.style.display = 'none';
+        frame.src = '';
+      }
+      if (empty) {
+        empty.style.display = 'flex';
+        empty.innerHTML = `<div><div style="font-size:16px;color:#0f172a;margin-bottom:6px;">KPI ที่ ${it.no}: ${it.title}</div><div style="color:#64748b;">อยู่ระหว่างรวบรวมข้อมูลหรือยังไม่ได้เชื่อมไฟล์ Dashboard</div></div>`;
+      }
+    }
+  }
+
+  function runInit() {
+    buildKpiCards();
+    if (location.hash === '#kpi') {
+      const sec = document.getElementById('kpi');
+      if (sec) sec.style.display = 'block';
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runInit);
+  } else {
+    runInit();
+  }
+  window.addEventListener('load', runInit);
+  window.addEventListener('hashchange', runInit);
+})();
+</script>
+  </section>
   </main>
 </div>
 <div class="sp-mask" id="spMask" role="dialog" aria-modal="true" aria-labelledby="spTitle" aria-hidden="true">
@@ -8288,7 +8472,11 @@ lucide.createIcons();
   paint();
 }
   function buildDashboardMarkup(view){
-    if (view.id === 'more') {
+  if (view.id === 'kpi') {
+    if (typeof renderKpi === 'function') renderKpi(currentKpiNo || 1, true);
+    return;
+  }
+  if (view.id === 'more') {
     renderMoreExecutiveView(view);
     view.dataset.dashBuilt = '1';
     return;
@@ -8523,12 +8711,16 @@ lucide.createIcons();
   const KPI_ITEMS = [
     { no: 1, title: 'ข้อมูลการส่งต่อผู้ป่วยใน', src: 'ipd_referral_executive_dashboard.html', ready: true },
     { no: 2, title: 'สรุปข้อมูลผู้ป่วยใน', src: 'ipd_executive_dashboard.html', ready: true },
-    { no: 3, title: 'Re-admit ภายใน 28 วัน', src: 'ipd_dashboard_re_admit', ready: true },
+    { no: 3, title: 'Re-admit ภายใน 28 วัน', src: 'ipd_dashboard_re_admit.html', ready: true },
     { no: 4, title: 'Sepsis', src: '', ready: false },
     { no: 5, title: 'อัตรา Pneumonia', src: 'ipd_pneumonia_executive_dashboard.html', ready: true },
     { no: 6, title: 'อัตรา DM admit', src: '', ready: false },
-    { no: 7, title: 'Diarrhea', src: 'ipd_diarrhea_dashboard', ready: true },
-    { no: 8, title: 'อัตราความพึงพอใจ', src: 'ipd_patient_satisfaction_dashboard', ready: true  }
+    { no: 7, title: 'Diarrhea', src: 'ipd_diarrhea_dashboard.html', ready: true },
+    { no: 8, title: 'อัตราความพึงพอใจ', src: 'ipd_patient_satisfaction_dashboard.html', ready: true  },
+	{ no: 9, title: 'KPI ที่ 9 (รอระบุชื่อตัวชี้วัด)', src: '', ready: false },
+    { no: 10, title: 'KPI ที่ 10 (รอระบุชื่อตัวชี้วัด)', src: '', ready: false },
+    { no: 11, title: 'KPI ที่ 11 (รอระบุชื่อตัวชี้วัด)', src: '', ready: false },
+    { no: 12, title: 'KPI ที่ 12 (รอระบุชื่อตัวชี้วัด)', src: '', ready: false }
   ];
 
   let currentKpiNo = 1;
@@ -8551,51 +8743,54 @@ lucide.createIcons();
     });
   }
 
-  function getKpiTarget() {
-    const list = Array.from(document.querySelectorAll('#kpi'));
-    return list.find(el => el.classList.contains('page-view') || el.querySelector('#kpiGrid')) || list[list.length - 1] || null;
-  }
-
   function selectKpi(no) {
     currentKpiNo = Number(no) || 1;
     const target = getKpiTarget();
     if (!target) return;
 
-    const it = KPI_ITEMS.find(x => x.no === currentKpiNo);
+    const it = KPI_ITEMS.find(x => x.no === currentKpiNo) || KPI_ITEMS[0];
+    
+    // ไฮไลต์การ์ดที่ถูกเลือก
     target.querySelectorAll('.kpi-card-btn').forEach(b => {
       const cardNo = Number(b.dataset.no);
       const isSelected = cardNo === currentKpiNo;
-      const item = KPI_ITEMS.find(x => x.no === cardNo);
-        b.style.borderWidth = isSelected ? '4px' : '2px';
-        b.style.borderColor = isSelected ? '#0f172a' : '#cbd5e1';
-        b.style.background = isSelected ? '#eff6ff' : '#fff';
-        b.style.boxShadow = isSelected ? '0 0 0 4px rgba(15, 23, 42, 0.22)' : 'none';
-        b.style.transform = 'none';
-        b.style.opacity = item && item.ready ? '1' : '0.8';
+      b.classList.toggle('is-picked', isSelected);
+      b.classList.toggle('active', isSelected);
+      b.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
     });
 
-    const frame = target.querySelector('#kpiFrame');
-    const empty = target.querySelector('#kpiEmpty');
     const bar = target.querySelector('#kpiBar');
-    if (!frame || !empty || !bar) return;
+    const label = target.querySelector('#kpiLabel');
+    const ext = target.querySelector('#kpiExt');
+    const empty = target.querySelector('#kpiEmpty');
+    const frame = target.querySelector('#kpiFrame');
 
-    if (!it || !it.ready || !it.src) {
-      frame.style.display = 'none';
-      frame.removeAttribute('src');
-      bar.style.display = 'none';
-      empty.style.display = 'flex';
-      empty.textContent = `KPI ที่ ${currentKpiNo} (${it ? it.title : 'รอเพิ่มข้อมูล'}) ยังไม่มีลิงก์ Dashboard เชื่อมต่อ`;
-      return;
-    }
+    if (bar) bar.style.display = 'flex';
+    if (label) label.textContent = `KPI ที่ ${it.no}: ${it.title} ${it.src ? '(' + it.src + ')' : ''}`;
 
-    empty.style.display = 'none';
-    bar.style.display = 'flex';
-    frame.style.display = 'block';
-    if (frame.getAttribute('src') !== it.src) {
-      frame.setAttribute('src', it.src);
+    if (it.ready && it.src) {
+      if (ext) {
+        ext.href = it.src;
+        ext.style.display = 'inline-block';
+      }
+      if (empty) empty.style.display = 'none';
+      if (frame) {
+        if (frame.getAttribute('src') !== it.src) {
+          frame.src = it.src;
+        }
+        frame.style.display = 'block';
+      }
+    } else {
+      if (ext) ext.style.display = 'none';
+      if (frame) {
+        frame.style.display = 'none';
+        frame.src = '';
+      }
+      if (empty) {
+        empty.style.display = 'flex';
+        empty.textContent = `KPI ที่ ${it.no}: ${it.title} — อยู่ระหว่างรอเพิ่มข้อมูลหรือเชื่อมไฟล์ Dashboard`;
+      }
     }
-    target.querySelector('#kpiLabel').textContent = `KPI ที่ ${it.no}: ${it.title} (${it.src})`;
-    target.querySelector('#kpiExt').href = it.src;
   }
  
   function getKpiIconSvg(name, no) {
@@ -8609,7 +8804,11 @@ lucide.createIcons();
       5: 'wind',
       6: 'droplets',
       7: 'shield-alert',
-      8: 'heart-handshake'
+      8: 'heart-handshake',
+	  9: 'activity',
+      10: 'activity',
+      11: 'activity',
+      12: 'activity'
     };
     const finalKey = key && key !== 'activity' ? key : (mapByNo[Number(no)] || 'activity');
 
@@ -8640,7 +8839,7 @@ lucide.createIcons();
     target.style.setProperty('visibility', 'visible', 'important');
     target.style.setProperty('opacity', '1', 'important');
 
-    const needBuild = forceRebuild || !target.querySelector('#kpiGrid') || target.querySelectorAll('.kpi-card-btn').length < 8;
+    const needBuild = true;
     if (needBuild) {
       target.innerHTML = `
         <div style="padding:20px 24px;max-width:1600px;margin:0 auto;background:#f8fafc;min-height:100vh;font-family:inherit;">
@@ -8653,24 +8852,26 @@ lucide.createIcons();
 
           <div id="kpiGrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px;">
             ${KPI_ITEMS.map(it => `
-            <button type="button" class="kpi-card-btn" data-no="${it.no}"
-              style="text-align:left;cursor:pointer;background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:16px;transition:all .15s ease;font-family:inherit;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
-              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
-                <div>
-                  <div style="font-size:11px;font-weight:700;color:${it.accent || '#0284c7'};margin-bottom:4px;font-family:inherit;">KPI ที่ ${it.no}</div>
-                  <div style="font-size:15px;font-weight:700;color:#0f172a;line-height:1.35;font-family:inherit;">${it.title}</div>
-                  <div style="font-size:12px;color:#64748b;margin-top:4px;line-height:1.35;font-family:inherit;">${it.desc || ''}</div>
-                </div>
-                <span class="kpi-icon-box" style="width:36px;height:36px;border-radius:10px;background:${it.bg || '#f1f5f9'};color:${it.accent || '#0284c7'};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
-                  ${getKpiIconSvg(it.icon, it.no)}
-                </span>
+          <button type="button" class="kpi-card-btn" data-no="${it.no}"
+            style="text-align:left;cursor:pointer;border-width:1.5px;border-style:solid;border-radius:16px;padding:16px;font-family:inherit;display:flex;flex-direction:column;justify-content:space-between;min-height:118px;gap:12px;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+              <div>
+                <div style="font-size:11px;font-weight:700;color:#0284c7;margin-bottom:4px;font-family:inherit;">KPI ที่ ${it.no}</div>
+                <div style="font-size:15px;font-weight:700;color:#0f172a;line-height:1.35;font-family:inherit;">${it.title}</div>
+                ${it.desc ? `<div style="font-size:12px;color:#64748b;margin-top:4px;line-height:1.35;font-family:inherit;">${it.desc}</div>` : ''}
               </div>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;font-size:12px;font-family:inherit;">
-                <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;background:${it.ready ? '#dcfce7' : '#f1f5f9'};color:${it.ready ? '#15803d' : '#64748b'};">${it.ready ? '● พร้อมเปิดดู' : 'รอเพิ่มข้อมูล'}</span>
-                <span style="font-weight:600;color:${it.ready ? (it.accent || '#0284c7') : '#94a3b8'};">${it.ready ? 'เปิดดู →' : 'ยังไม่เปิด'}</span>
-              </div>
-            </button>
-          `).join('')}
+              <span class="kpi-icon-box" style="width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,0.75);color:#0284c7;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.04);">
+                ${getKpiIconSvg(it.icon, it.no)}
+              </span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;font-size:12px;font-family:inherit;">
+              <span style="display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;background:${it.ready ? 'rgba(255,255,255,0.85)' : 'rgba(241,245,249,0.85)'};color:${it.ready ? '#15803d' : '#64748b'};">
+                ${it.ready ? '• พร้อมเปิดดู' : 'รอเพิ่มข้อมูล'}
+              </span>
+              <span style="font-weight:600;color:${it.ready ? '#0284c7' : '#94a3b8'};">${it.ready ? 'เปิดดู →' : 'ยังไม่เปิด'}</span>
+            </div>
+          </button>
+        `).join('')}
           </div>
 
           <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;min-height:680px;font-family:inherit;">
