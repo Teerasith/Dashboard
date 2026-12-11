@@ -1714,6 +1714,10 @@ nav .nav-lbl {
         openKpiByNo(Number(this.getAttribute('data-no')));
       });
     });
+	if (!grid.dataset.defaultOpened) {
+      grid.dataset.defaultOpened = '1';
+      openKpiByNo(1);
+	  }
   }
 
   function openKpiByNo(no) {
@@ -1765,7 +1769,7 @@ nav .nav-lbl {
     }
   }
 
-  function runInit() {
+    function runInit() {
     buildKpiCards();
     if (location.hash === '#kpi') {
       const sec = document.getElementById('kpi');
